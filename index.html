@@ -875,6 +875,11 @@ function drawArrow(x1,y1,x2,y2,s){
 }
 
 function paint(s){
+ renderShape(s,ctx);
+}
+
+function renderShape(s,ctx){
+
  const x=s.start.x*W;
  const y=s.start.y*H;
  const X=s.end.x*W;
@@ -1022,6 +1027,570 @@ document.addEventListener("keydown",e=>{
 
 resize();
 </script>
+ <!-- ICE VISION 0.4 -->
+<script>
+(()=>{
+"use strict";
+
+const versionLabel =
+ document.querySelector(".version");
+
+if(versionLabel){
+ versionLabel.textContent =
+ "HOCKEY ANALYTICS • 0.4";
+}
+
+document.title="ICE VISION 0.4";
+
+const historyBack=[];
+const historyForward=[];
+
+let moving=null;
+let activePointer=null;
+
+const MAX_HISTORY=60;
+
+function copyShapes(){
+ return shapes.map(s=>({
+  ...s,
+  start:{...s.start},
+  end:{...s.end},
+  points:s.points.map(p=>({...p}))
+ }));
+}
+
+function saveHistory(snapshot){
+ historyBack.push(snapshot||copyShapes());
+
+ if(historyBack.length>MAX_HISTORY){
+  historyBack.shift();
+ }
+
+ historyForward.length=0;
+ updateButtons();
+}
+
+function restore(snapshot){
+ shapes=snapshot;
+ current=null;
+ pointer=null;
+ moving=null;
+ activePointer=null;
+
+ redraw();
+ updateButtons();
+}
+
+function undoAction(){
+ if(moving||current)return;
+
+ if(!historyBack.length){
+  statusText("Нет действий для отмены");
+  return;
+ }
+
+ historyForward.push(copyShapes());
+
+ restore(historyBack.pop());
+
+ statusText("Последнее действие отменено");
+}
+
+function redoAction(){
+ if(moving||current)return;
+
+ if(!historyForward.length){
+  statusText("Нет действий для возврата");
+  return;
+ }
+
+ historyBack.push(copyShapes());
+
+ restore(historyForward.pop());
+
+ statusText("Действие восстановлено");
+}
+
+function clearAction(){
+ if(moving||current)return;
+
+ if(!shapes.length)return;
+
+ saveHistory();
+
+ shapes=[];
+ redraw();
+ updateButtons();
+
+ statusText(
+ "Все рисунки удалены • Можно отменить"
+ );
+}
+
+undo=undoAction;
+clearAll=clearAction;
+
+names.move="Перемещение объектов";
+names.remove="Удаление объекта касанием";
+
+const firstRow=
+ document.querySelector("#tools .row");
+
+const viewButton=
+ document.querySelector('[data-tool="view"]');
+
+const undoButton=
+ document.querySelector('[onclick="undo()"]');
+
+const moveButton=
+ document.createElement("button");
+
+moveButton.dataset.tool="move";
+moveButton.className="iv04button";
+moveButton.textContent="✥ Двигать";
+moveButton.title="Перемещение объектов";
+
+moveButton.onclick=()=>{
+ if(moving)return;
+ selectTool("move");
+};
+
+const removeButton=
+ document.createElement("button");
+
+removeButton.dataset.tool="remove";
+removeButton.className="iv04button iv04remove";
+removeButton.textContent="🗑 Удалить";
+removeButton.title="Удаление одного объекта";
+
+removeButton.onclick=()=>{
+ if(moving)return;
+ selectTool("remove");
+};
+
+viewButton.after(moveButton);
+moveButton.after(removeButton);
+
+const redoButton=
+ document.createElement("button");
+
+redoButton.textContent="↷ Повтор";
+redoButton.title="Вернуть действие";
+redoButton.onclick=redoAction;
+
+undoButton.after(redoButton);
+
+const countLabel=
+ document.createElement("div");
+
+countLabel.id="iv04count";
+
+document.getElementById("tools")
+ .appendChild(countLabel);
+
+const style04=
+ document.createElement("style");
+
+style04.textContent=`
+
+.iv04button{
+ font-size:15px;
+ font-weight:600;
+ border-color:#316b90;
+}
+
+.iv04button.active{
+ background:#008ac9!important;
+ border-color:#42d5ff!important;
+ box-shadow:0 0 13px #00beff55;
+}
+
+.iv04remove.active{
+ background:#b42640!important;
+ border-color:#ff6684!important;
+ box-shadow:0 0 13px #ff294055;
+}
+
+#iv04count{
+ padding:5px 3px;
+ color:#7bb9e6;
+ font-size:12px;
+ letter-spacing:.3px;
+}
+
+#tools button:disabled{
+ opacity:.38;
+ cursor:default;
+}
+
+#draw{
+ -webkit-user-select:none;
+ user-select:none;
+}
+
+`;
+
+document.head.appendChild(style04);
+
+function updateButtons(){
+
+ undoButton.disabled=
+ historyBack.length===0;
+
+ redoButton.disabled=
+ historyForward.length===0;
+
+ countLabel.textContent=
+ "Объектов: "+shapes.length+
+ "   •   История: "+historyBack.length+
+ "   •   ICE VISION 0.4";
+}
+
+const hitCanvas=
+ document.createElement("canvas");
+
+const hitContext=
+ hitCanvas.getContext("2d",{
+  willReadFrequently:true
+ });
+
+const hitRadius=13;
+
+hitCanvas.width=hitRadius*2+1;
+hitCanvas.height=hitRadius*2+1;
+
+function findObject(p){
+
+ const px=p.x*W;
+ const py=p.y*H;
+
+ for(let i=shapes.length-1;i>=0;i--){
+
+  const s=shapes[i];
+
+  if(s.type==="circle"){
+
+   const cx=s.start.x*W;
+   const cy=s.start.y*H;
+
+   const radius=Math.max(
+    12,
+    Math.hypot(
+     (s.end.x-s.start.x)*W,
+     (s.end.y-s.start.y)*H
+    )
+   );
+
+   if(
+    Math.hypot(px-cx,py-cy)
+    <=radius+8
+   ){
+    return i;
+   }
+  }
+
+  hitContext.setTransform(
+   1,0,0,1,0,0
+  );
+
+  hitContext.clearRect(
+   0,0,
+   hitCanvas.width,
+   hitCanvas.height
+  );
+
+  hitContext.save();
+
+  hitContext.translate(
+   hitRadius-px,
+   hitRadius-py
+  );
+
+  renderShape(s,hitContext);
+
+  hitContext.restore();
+
+  const pixels=
+   hitContext.getImageData(
+    0,0,
+    hitCanvas.width,
+    hitCanvas.height
+   ).data;
+
+  for(let k=3;k<pixels.length;k+=4){
+
+   if(pixels[k]>25){
+    return i;
+   }
+
+  }
+
+ }
+
+ return -1;
+}
+
+function shiftPoint(p,dx,dy){
+ return {
+  x:p.x+dx,
+  y:p.y+dy
+ };
+}
+
+function moveObject(original,dx,dy){
+
+ return {
+  ...original,
+
+  start:shiftPoint(
+   original.start,dx,dy
+  ),
+
+  end:shiftPoint(
+   original.end,dx,dy
+  ),
+
+  points:original.points.map(
+   p=>shiftPoint(p,dx,dy)
+  )
+ };
+
+}
+
+canvas.addEventListener(
+"pointerdown",function(e){
+
+ if(moving){
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  return;
+ }
+
+ if(tool!=="move"&&tool!=="remove"){
+  return;
+ }
+
+ e.preventDefault();
+ e.stopImmediatePropagation();
+
+ const p=point(e);
+
+ const index=findObject(p);
+
+ if(index<0){
+  statusText(
+   "Объект не найден • Нажмите на рисунок"
+  );
+  return;
+ }
+
+ if(tool==="remove"){
+
+  saveHistory();
+
+  shapes.splice(index,1);
+
+  redraw();
+  updateButtons();
+
+  statusText(
+   "Объект удалён • ↶ для восстановления"
+  );
+
+  return;
+ }
+
+ if(tool==="move"){
+
+  activePointer=e.pointerId;
+
+  canvas.setPointerCapture(
+   activePointer
+  );
+
+  moving={
+   index:index,
+   origin:p,
+   original:shapes[index],
+   before:copyShapes(),
+   changed:false
+  };
+
+  statusText(
+   "Переместите объект и отпустите палец"
+  );
+
+ }
+
+},true);
+
+canvas.addEventListener(
+"pointermove",function(e){
+
+ if(!moving)return;
+
+ e.preventDefault();
+ e.stopImmediatePropagation();
+
+ if(e.pointerId!==activePointer)return;
+
+ const p=point(e);
+
+ const dx=p.x-moving.origin.x;
+ const dy=p.y-moving.origin.y;
+
+ const distance=Math.hypot(
+  dx*W,dy*H
+ );
+
+ if(distance<3&&!moving.changed)return;
+
+ moving.changed=true;
+
+ shapes[moving.index]=moveObject(
+  moving.original,dx,dy
+ );
+
+ redraw();
+
+},true);
+
+canvas.addEventListener(
+"pointerup",function(e){
+
+ if(moving){
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  if(e.pointerId!==activePointer)return;
+
+  if(moving.changed){
+
+   saveHistory(moving.before);
+
+   statusText(
+    "Объект перемещён • ↶ для отмены"
+   );
+
+  }else{
+
+   statusText(
+    "Удерживайте и перемещайте объект"
+   );
+
+  }
+
+  moving=null;
+  activePointer=null;
+
+  redraw();
+  updateButtons();
+
+  return;
+ }
+
+ if(
+  current&&
+  e.pointerId===pointer
+ ){
+
+  saveHistory();
+
+  queueMicrotask(updateButtons);
+
+ }
+
+},true);
+
+canvas.addEventListener(
+"pointercancel",function(e){
+
+ if(!moving)return;
+
+ if(e.pointerId!==activePointer)return;
+
+ e.stopImmediatePropagation();
+
+ restore(moving.before);
+
+ statusText("Перемещение отменено");
+
+},true);
+
+canvas.addEventListener(
+"lostpointercapture",function(e){
+
+ if(
+  moving&&
+  e.pointerId===activePointer
+ ){
+
+  restore(moving.before);
+
+ }
+
+});
+
+const originalResetMedia=resetMedia;
+
+resetMedia=function(){
+
+ moving=null;
+ activePointer=null;
+
+ historyBack.length=0;
+ historyForward.length=0;
+
+ originalResetMedia();
+
+ updateButtons();
+
+};
+
+document.addEventListener(
+"keydown",function(e){
+
+ if(e.target.matches(
+  "input,textarea,select"
+ ))return;
+
+ if(
+  (e.ctrlKey||e.metaKey)&&
+  e.key.toLowerCase()==="y"
+ ){
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  redoAction();
+
+ }
+
+ if(
+  (e.ctrlKey||e.metaKey)&&
+  e.shiftKey&&
+  e.key.toLowerCase()==="z"
+ ){
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  redoAction();
+
+ }
+
+},true);
+
+updateButtons();
+
+statusText(
+ "ICE VISION 0.4 • Инструменты готовы"
+);
+
+})();
+</script>
+
 
 </body>
 </html>
