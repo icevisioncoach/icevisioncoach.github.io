@@ -4,23 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08111e">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#081421">
 
-<title>ICE VISION 0.7</title>
+<title>ICE VISION 0.7.1</title>
 
 <style>
-:root{
- --bg:#070e18;
- --panel:#101d2d;
- --panel2:#15263b;
- --line:#263b52;
- --blue:#00baff;
- --text:#edf6ff;
- --muted:#8ba7c2;
-}
-
 *{
  box-sizing:border-box;
 }
@@ -29,78 +17,72 @@ html,body{
  margin:0;
  width:100%;
  height:100%;
- overflow:hidden;
- background:var(--bg);
- color:var(--text);
+ background:#070e18;
+ color:#eef6ff;
  font-family:Arial,sans-serif;
+ overflow:hidden;
 }
 
 button,input,select{
  font:inherit;
 }
 
-button{
- flex-shrink:0;
+button,.fileButton{
  display:inline-flex;
  align-items:center;
  justify-content:center;
- gap:5px;
+ flex-shrink:0;
  min-height:40px;
  padding:9px 13px;
- background:#192c43;
- color:#edf7ff;
- border:1px solid #304762;
+ border:1px solid #304963;
  border-radius:10px;
+ background:#172b42;
+ color:white;
  cursor:pointer;
  white-space:nowrap;
  touch-action:manipulation;
  user-select:none;
 }
 
-button:active{
- transform:scale(.96);
+button:active,.fileButton:active{
+ background:#007fb1;
 }
 
 button.active{
- background:#007eaf;
- border-color:#38d5ff;
- box-shadow:0 0 12px #00baff33;
+ background:#007eb1;
+ border-color:#32d0ff;
+ box-shadow:0 0 10px #00beff40;
 }
 
 button:disabled{
- opacity:.35;
+ opacity:.4;
 }
 
 input,select{
- min-height:38px;
- border:1px solid #304762;
+ background:#091727;
+ border:1px solid #304963;
  border-radius:9px;
- background:#081421;
+ padding:9px;
  color:white;
- padding:8px;
  min-width:0;
+ min-height:38px;
 }
 
 input[type=range]{
- padding:0;
- accent-color:var(--blue);
  width:105px;
-}
-
-input[type=color]{
- width:42px;
- padding:3px;
+ padding:0;
+ accent-color:#00c6ff;
 }
 
 .primary{
- background:#007cad;
- border-color:#00bfff;
+ background:#0088bb;
+ border-color:#16c9ff;
  font-weight:bold;
 }
 
 .danger{
- background:#542132;
- border-color:#963950;
+ background:#582337;
+ border-color:#a13b53;
 }
 
 .hidden{
@@ -108,10 +90,10 @@ input[type=color]{
 }
 
 #app{
+ width:100%;
  height:100vh;
  height:100dvh;
- width:100%;
- background:var(--bg);
+ background:#070e18;
  display:flex;
  flex-direction:column;
  overflow:hidden;
@@ -126,297 +108,243 @@ header{
  display:flex;
  justify-content:space-between;
  align-items:center;
- gap:8px;
- background:linear-gradient(
-  120deg,#101f34,#0b1726
- );
- padding:9px 12px;
- border-bottom:1px solid var(--line);
+ padding:9px;
+ gap:6px;
+ background:#0e1c2e;
+ border-bottom:1px solid #2a415a;
  flex-shrink:0;
 }
 
-.brand{
- white-space:nowrap;
+.logo{
  font-size:21px;
  font-weight:900;
+ white-space:nowrap;
  letter-spacing:1px;
 }
 
-.brand span{
- color:#32caff;
+.logo span{
+ color:#29c9ff;
 }
 
 .version{
  font-size:10px;
- letter-spacing:1px;
- color:#8bbbd8;
+ color:#83b0d2;
  margin-top:3px;
 }
 
-.headbuttons{
+.row{
  display:flex;
- gap:5px;
+ align-items:center;
+ flex-wrap:nowrap;
  overflow-x:auto;
+ gap:6px;
+ padding:3px 0;
+ scrollbar-width:thin;
 }
 
-.headbuttons button{
- min-height:37px;
- padding:7px 11px;
+.row>*{
+ flex-shrink:0;
 }
 
 #loader{
  flex-shrink:0;
- background:var(--panel);
  display:flex;
  flex-wrap:wrap;
  gap:7px;
- padding:9px;
- border-bottom:1px solid var(--line);
+ padding:8px;
+ background:#101e30;
 }
 
 #url{
  flex:1;
- min-width:145px;
+ min-width:150px;
+}
+
+#file{
+ position:absolute;
+ width:1px;
+ height:1px;
+ opacity:0;
+ overflow:hidden;
 }
 
 #stage{
- position:relative;
  flex:1;
  min-height:0;
- overflow:hidden;
- background:#000;
+ position:relative;
  display:flex;
- justify-content:center;
  align-items:center;
+ justify-content:center;
+ background:#000;
+ overflow:hidden;
 }
 
 #surface{
  position:relative;
+ flex-shrink:0;
+ width:100%;
+ height:100%;
  overflow:hidden;
  background:#000;
- flex-shrink:0;
 }
 
-#media,#drawing{
+#media,#canvas{
  position:absolute;
  inset:0;
  width:100%;
  height:100%;
 }
 
-#media iframe,#media video{
+#media video,#media iframe{
  width:100%;
  height:100%;
+ border:0;
  display:block;
- border:none;
  object-fit:contain;
  background:#000;
 }
 
-#drawing{
+#canvas{
  z-index:3;
- overflow:hidden;
+ pointer-events:none;
  touch-action:none;
  user-select:none;
- -webkit-user-select:none;
- pointer-events:none;
-}
-
-#drawing.edit{
- pointer-events:auto;
- cursor:crosshair;
-}
-
-#drawing:not(.edit) *{
- pointer-events:none!important;
 }
 
 #welcome{
  position:absolute;
  inset:0;
- background:
- radial-gradient(
- ellipse at center,#143051,#050b13
- );
  display:flex;
  flex-direction:column;
  align-items:center;
  justify-content:center;
  text-align:center;
- padding:10px;
+ padding:8px;
+ background:radial-gradient(
+ ellipse at center,#163858,#050b14
+ );
 }
 
 #welcome h1{
- font-size:clamp(20px,5vw,55px);
- margin:7px;
+ margin:6px;
+ font-size:clamp(21px,5vw,50px);
  font-weight:900;
 }
 
-#welcome h1 span{
- color:#31caff;
+#welcome span{
+ color:#27caff;
 }
 
 #welcome p{
- color:#94b3ce;
- font-size:13px;
  margin:5px;
+ color:#a7c5df;
+ font-size:13px;
 }
 
-#restoreUI{
- position:absolute;
- right:10px;
- top:10px;
- z-index:15;
- display:none;
- background:#0a1c32cc;
- font-size:23px;
- min-width:44px;
+#ready{
+ font-size:13px;
+ margin-top:12px;
+ color:#ffcc51;
 }
 
-#localControls{
- background:#0d1929;
- padding:6px 9px;
- border-top:1px solid #263a50;
+#playerControls{
  flex-shrink:0;
+ padding:5px 8px;
+ background:#0c192a;
 }
 
-.scrollrow{
- display:flex;
- align-items:center;
- overflow-x:auto;
- gap:6px;
- flex-wrap:nowrap;
- scrollbar-width:thin;
- scrollbar-color:#315475 transparent;
- -webkit-overflow-scrolling:touch;
-}
-
-.scrollrow>*{
- flex-shrink:0;
+#playerControls button{
+ min-height:35px;
+ padding:6px 11px;
 }
 
 #timeline{
  display:flex;
  align-items:center;
  gap:8px;
- margin-top:4px;
 }
 
 #seek{
  flex:1;
  width:auto;
- min-width:40px;
+ min-width:50px;
  min-height:25px;
 }
 
 #time{
- font-size:12px;
- color:#b5d5ef;
  white-space:nowrap;
-}
-
-#localControls button{
- min-height:35px;
- padding:6px 10px;
-}
-
-#localControls select{
- min-height:35px;
- padding:5px;
+ font-size:12px;
+ color:#a6c9e5;
 }
 
 #tools{
  flex-shrink:0;
+ padding:6px 8px;
  max-height:43dvh;
  overflow-y:auto;
- background:var(--panel);
- border-top:1px solid var(--line);
- padding:7px 8px;
-}
-
-#tabs{
- padding-bottom:7px;
+ background:#101e30;
+ border-top:1px solid #304760;
 }
 
 #tabs button{
  font-size:13px;
- min-height:34px;
- padding:7px 12px;
+ padding:7px 11px;
+ min-height:36px;
 }
 
-#toolrow{
- padding-bottom:6px;
+#toolRow button{
+ font-size:15px;
 }
 
-.tool{
+#actions button{
+ min-height:35px;
  font-size:14px;
- min-height:42px;
-}
-
-.symbol{
- font-size:21px;
- line-height:1;
-}
-
-#settings{
- margin-top:5px;
- padding:5px 2px;
-}
-
-.label{
- color:#93b1ce;
- font-size:12px;
- white-space:nowrap;
 }
 
 .color{
- min-width:31px;
  min-height:31px;
- width:31px;
  height:31px;
- padding:0;
+ width:31px;
  border-radius:50%;
- border:2px solid #ffffff33;
+ padding:0;
+ border:2px solid #ffffff44;
  margin:3px;
 }
 
 .color.selected{
- outline:2px solid #fff;
+ outline:2px solid white;
  outline-offset:2px;
 }
 
-#playerNumber{
- width:67px;
- text-align:center;
+.label{
+ font-size:12px;
+ color:#9bb8d2;
+ white-space:nowrap;
 }
 
-#playerName{
- width:155px;
+#number{
+ width:65px;
+}
+
+#surname{
+ width:145px;
 }
 
 #comment{
- width:210px;
-}
-
-#playerSettings{
- padding:6px 0;
-}
-
-#extraSettings{
- padding:5px 0;
+ width:220px;
 }
 
 #status{
- flex-shrink:0;
  display:flex;
- align-items:center;
  justify-content:space-between;
+ align-items:center;
  gap:8px;
- background:#081320;
- color:#8fb6d5;
- border-top:1px solid #1d3046;
- padding:6px 10px;
+ flex-shrink:0;
+ padding:7px 10px;
+ background:#081421;
+ border-top:1px solid #233b52;
  font-size:11px;
+ color:#9ac9e8;
 }
 
 #message{
@@ -425,192 +353,203 @@ header{
  text-overflow:ellipsis;
 }
 
-#count{
+#health{
+ color:#ffcc51;
  white-space:nowrap;
- color:#57c8fc;
 }
 
-#episodes{
- position:absolute;
- right:0;
- top:0;
- bottom:0;
- z-index:20;
- background:#0c192bf7;
- width:min(370px,94%);
- overflow-y:auto;
+#diagnostic{
+ display:none;
+ position:fixed;
+ z-index:9999;
+ left:8px;
+ right:8px;
+ top:8px;
  padding:14px;
- border-left:1px solid #34516d;
- box-shadow:-12px 0 40px #0007;
-}
-
-.episodeTop{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:8px;
-}
-
-.episodeTop h3{
- margin:0;
- font-size:17px;
-}
-
-#episodeTitle{
- width:100%;
- margin:12px 0 7px;
-}
-
-#episodeList{
- margin-top:12px;
-}
-
-.episode{
- display:flex;
- gap:5px;
- padding:8px 0;
- border-bottom:1px solid #253a53;
-}
-
-.episode .openEpisode{
- flex:1;
- min-width:0;
- white-space:normal;
- text-align:left;
- justify-content:flex-start;
- overflow-wrap:anywhere;
-}
-
-.note{
- font-size:12px;
+ color:white;
+ border:2px solid #ff6868;
+ border-radius:12px;
+ background:#621c29;
+ font-size:14px;
  line-height:1.5;
- color:#8eaac6;
+ overflow-wrap:anywhere;
+ max-height:45vh;
+ overflow:auto;
+}
+
+#restore{
+ position:absolute;
+ z-index:15;
+ top:10px;
+ right:10px;
+ display:none;
+ background:#112a44cc;
+ font-size:22px;
 }
 
 #app.clean header,
 #app.clean #loader,
 #app.clean #tools,
 #app.clean #status,
-#app.clean #localControls,
+#app.clean #playerControls,
 #app.clean #episodes{
  display:none!important;
 }
 
-#app.clean #restoreUI{
+#app.clean #restore{
  display:flex;
 }
 
-#toast{
- display:none;
+#episodes{
  position:absolute;
- z-index:30;
- left:50%;
- top:12px;
- transform:translateX(-50%);
- padding:9px 15px;
- border:1px solid #3579a7;
- border-radius:12px;
- background:#0c2543ed;
- color:white;
- font-size:13px;
- pointer-events:none;
- max-width:90%;
- text-align:center;
+ z-index:20;
+ top:0;
+ bottom:0;
+ right:0;
+ width:min(360px,96%);
+ overflow:auto;
+ background:#0c1a2bf7;
+ border-left:1px solid #395b78;
+ padding:12px;
+}
+
+#episodeTitle{
+ width:100%;
+ margin:9px 0;
+}
+
+#episodeList{
+ margin-top:10px;
+}
+
+.episode{
+ display:flex;
+ gap:6px;
+ padding:6px 0;
+ border-bottom:1px solid #2c4158;
+}
+
+.episode button:first-child{
+ flex:1;
+ min-width:0;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ justify-content:flex-start;
+}
+
+.note{
+ color:#92b5d1;
+ font-size:12px;
+ line-height:1.5;
 }
 
 @media(max-width:600px){
-
  header{
   padding:7px;
-  gap:4px;
  }
-
- .brand{
+ .logo{
   font-size:17px;
  }
-
  .version{
   font-size:9px;
  }
-
- .headbuttons button{
+ header button{
+  min-height:35px;
   padding:7px 9px;
   font-size:14px;
  }
-
  #tools{
-  padding:6px;
- }
-
- #loader{
-  padding:6px;
- }
-
- .tool{
-  min-height:40px;
- }
-
- #status{
-  font-size:10px;
+  padding:5px;
  }
 }
 
 @media(max-height:500px){
-
  header{
-  padding:4px 8px;
+  padding:4px 7px;
  }
-
  .version{
   display:none;
  }
-
  #tools{
   max-height:35dvh;
-  padding:4px 7px;
+  padding:3px 6px;
  }
-
- #tabs{
-  padding-bottom:4px;
- }
-
- #tabs button{
-  min-height:30px;
-  padding:5px 10px;
- }
-
- .tool{
-  min-height:35px;
+ button,.fileButton{
+  min-height:34px;
   padding:6px 10px;
  }
-
  #status{
   padding:3px 8px;
  }
-
- #localControls{
-  padding:4px 7px;
- }
 }
 </style>
+
+<script>
+window.iceErrors=[];
+
+window.iceReport=function(text){
+ window.iceErrors.push(text);
+
+ var box=document.getElementById("diagnostic");
+
+ if(box){
+  box.style.display="block";
+
+  document.getElementById("errorText")
+   .textContent=text;
+ }
+
+ var health=document.getElementById("health");
+
+ if(health){
+  health.textContent="Ошибка";
+  health.style.color="#ff6565";
+ }
+};
+
+window.addEventListener("error",function(e){
+
+ if(e.message){
+  window.iceReport(
+   e.message+" | Строка: "+e.lineno
+  );
+ }
+});
+
+window.addEventListener(
+ "unhandledrejection",
+ function(e){
+  window.iceReport(String(e.reason));
+ }
+);
+</script>
+
 </head>
 
 <body>
+
+<div id="diagnostic">
+ <b>ICE VISION — обнаружена ошибка</b>
+ <p id="errorText"></p>
+ <button onclick="document.getElementById('diagnostic').style.display='none'">
+ Закрыть
+ </button>
+</div>
 
 <div id="app">
 
 <header>
 
 <div>
- <div class="brand">ICE <span>VISION</span></div>
- <div class="version">PRO ANALYTICS • 0.7</div>
+ <div class="logo">ICE <span>VISION</span></div>
+ <div class="version">PRO ANALYTICS • 0.7.1</div>
 </div>
 
-<div class="headbuttons">
- <button id="openLoader">Видео</button>
- <button id="openEpisodes">📋</button>
- <button id="fullscreen">⛶</button>
- <button id="hideUI">☰</button>
+<div class="row">
+ <button id="videoMenu">Видео</button>
+ <button id="episodeMenu">📋</button>
+ <button id="full">⛶</button>
+ <button id="hide">☰</button>
 </div>
 
 </header>
@@ -620,16 +559,15 @@ header{
 <input id="url" type="text"
 placeholder="Ссылка или код VK Видео">
 
-<button id="loadVK" class="primary">
+<button class="primary" id="vkButton">
 Открыть
 </button>
 
-<button id="openFile">
+<label class="fileButton" for="file">
 📁 С телефона
-</button>
+</label>
 
-<input type="file" id="fileInput"
-accept="video/*" hidden>
+<input type="file" id="file" accept="video/*">
 
 </div>
 
@@ -638,83 +576,65 @@ accept="video/*" hidden>
 <div id="surface">
 
 <div id="media">
- <div id="welcome">
-  <h1>ICE <span>VISION</span></h1>
-  <p>PROFESSIONAL HOCKEY ANALYTICS</p>
-  <p>Версия 0.7</p>
-  <p>Откройте видеозапись матча</p>
- </div>
-</div>
 
+<div id="welcome">
 
+<h1>ICE <span>VISION</span></h1>
 
+<p>PROFESSIONAL HOCKEY ANALYTICS</p>
 
+<p>Версия 0.7.1</p>
 
+<p>Откройте видеозапись матча</p>
 
-
-
-
-
- 
- 
-
-
-
-
-
-
-
-
-
+<div id="ready">Запуск программы...</div>
 
 </div>
 
-<button id="restoreUI">☰</button>
+</div>
 
-<div id="toast"></div>
+<canvas id="canvas"></canvas>
 
-<aside id="episodes" class="hidden">
+</div>
 
-<div class="episodeTop">
- <h3>📋 Игровые эпизоды</h3>
+<button id="restore">☰</button>
+
+<div id="episodes" class="hidden">
+
+<div class="row">
+ <b>📋 Игровые эпизоды</b>
  <button id="closeEpisodes">✕</button>
 </div>
 
 <input id="episodeTitle"
-placeholder="Например: Ошибка в обороне"
+placeholder="Название эпизода"
 maxlength="100">
 
-<button class="primary" id="saveEpisode">
+<button id="saveEpisode" class="primary">
 ＋ Сохранить эпизод
 </button>
 
-<p class="note" id="episodeInfo">
-Выберите локальный видеофайл.
+<p id="episodeInfo" class="note">
+Откройте локальный видеофайл.
 </p>
 
 <div id="episodeList"></div>
 
-</aside>
+</div>
 
 </div>
 
-<div id="localControls" class="hidden">
+<div id="playerControls" class="hidden">
 
-<div class="scrollrow">
+<div class="row">
 
 <button id="back10">−10с</button>
-
 <button id="back5">−5с</button>
-
-<button id="prevFrame">❮❮</button>
-
-<button class="primary" id="play">▶</button>
-
-<button id="nextFrame">❯❯</button>
-
-<button id="next5">+5с</button>
-
-<button id="next10">+10с</button>
+<button id="prevFrame">|◀</button>
+<button id="play" class="primary">▶</button>
+<button id="nextFrame">▶|</button>
+<button id="forward5">+5с</button>
+<button id="forward10">+10с</button>
 
 <select id="speed">
  <option value="0.25">0.25x</option>
@@ -726,9 +646,7 @@ maxlength="100">
  <option value="2">2x</option>
 </select>
 
-<button id="quickEpisode">
-＋ Эпизод
-</button>
+<button id="quickEpisode">＋ Эпизод</button>
 
 <button id="mute">🔊</button>
 
@@ -736,9 +654,8 @@ maxlength="100">
 
 <div id="timeline">
 
-<input type="range" id="seek"
-min="0" max="100"
-step="0.01" value="0">
+<input id="seek" type="range"
+min="0" max="100" value="0" step="0.01">
 
 <span id="time">00:00 / 00:00</span>
 
@@ -748,9 +665,9 @@ step="0.01" value="0">
 
 <div id="tools">
 
-<div id="tabs" class="scrollrow">
+<div class="row" id="tabs">
 
-<button id="viewButton" class="active">
+<button data-tab="view" class="active">
 ▶ Видео
 </button>
 
@@ -762,7 +679,7 @@ step="0.01" value="0">
 🏒 Игроки
 </button>
 
-<button data-tab="manage">
+<button data-tab="objects">
 ✥ Объекты
 </button>
 
@@ -772,52 +689,46 @@ step="0.01" value="0">
 
 </div>
 
-<div id="toolrow" class="scrollrow"></div>
+<div id="toolRow" class="row hidden"></div>
 
-<div id="playerSettings"
-class="scrollrow hidden">
+<div id="playerSettings" class="row hidden">
 
 <span class="label">№</span>
 
-<input id="playerNumber"
-type="number" min="0" max="99"
-value="17">
+<input id="number" type="number"
+min="0" max="99" value="17">
 
-<input id="playerName"
-type="text" maxlength="24"
-placeholder="Фамилия игрока">
+<input id="surname" type="text"
+placeholder="Фамилия" maxlength="24">
 
 <span class="label">Размер</span>
 
-<input id="markerSize"
-type="range" min="50" max="200"
-value="100">
+<input id="size" type="range"
+min="50" max="200" value="100">
 
 </div>
 
-<div id="textSettings"
-class="scrollrow hidden">
+<div id="textSettings" class="row hidden">
 
-<input id="comment"
-maxlength="100"
-placeholder="Текст комментария">
+<input id="comment" type="text"
+placeholder="Введите комментарий"
+maxlength="100">
 
 </div>
 
-<div id="settings"
-class="scrollrow hidden">
+<div id="colors" class="row hidden">
 
-<button class="color"
+<button class="color selected"
 data-color="#ff3030"
 style="background:#ff3030"></button>
 
 <button class="color"
-data-color="#16d9ff"
-style="background:#16d9ff"></button>
+data-color="#15c8ff"
+style="background:#15c8ff"></button>
 
 <button class="color"
-data-color="#28ed65"
-style="background:#28ed65"></button>
+data-color="#25ed65"
+style="background:#25ed65"></button>
 
 <button class="color"
 data-color="#ffdf20"
@@ -835,476 +746,724 @@ style="background:#ff8a13"></button>
 data-color="#da4dff"
 style="background:#da4dff"></button>
 
-<input type="color"
-id="customColor" value="#ff3030">
-
 <span class="label">Толщина</span>
 
-<input type="range" id="width"
+<input id="width" type="range"
 min="2" max="20" value="7">
 
 </div>
 
-<div id="extraSettings"
-class="scrollrow hidden">
+<div id="extraSettings" class="row hidden">
 
 <span class="label">Прозрачность</span>
 
-<input type="range" id="opacity"
+<input id="opacity" type="range"
 min="15" max="100" value="100">
 
-<span id="opacityLabel"
-class="label">100%</span>
+<span id="opacityValue" class="label">
+100%
+</span>
 
 <span class="label">Размер текста</span>
 
-<input type="range" id="textSize"
+<input id="textSize" type="range"
 min="20" max="90" value="42">
 
-<button id="toggleGraphics">
-👁 Графика
-</button>
+<button id="showGraphics">👁 Графика</button>
 
 </div>
 
-<div class="scrollrow" id="actions">
+<div class="row" id="actions">
 
 <button id="undo">↶ Назад</button>
-
 <button id="redo">↷ Повтор</button>
-
-<button id="clear" class="danger">
-Очистить
-</button>
-
-<button id="compact">
-Скрыть панели
-</button>
+<button id="clear" class="danger">Очистить</button>
+<button id="compact">Скрыть панели</button>
 
 </div>
 
 </div>
 
 <div id="status">
- <span id="message">
- ICE VISION 0.7 • Готово к работе
- </span>
- <span id="count">Объектов: 0</span>
+
+<span id="message">Инициализация...</span>
+
+<span id="health">Запуск...</span>
+
 </div>
 
 </div>
 
 <script>
+(function(){
+
 "use strict";
 
-const $=id=>document.getElementById(id);
+var A=window.ICE={};
 
-const app=$("app");
-const stage=$("stage");
-const surface=$("surface");
-const svg=$("drawing");
-const layer=$("objects");
-const media=$("media");
-const NS="http://www.w3.org/2000/svg";
-
-let video=null;
-let localURL=null;
-let fileKey="";
-let aspect=16/9;
-let VH=900;
-
-let tool="view";
-let tab="";
-let color="#ff3030";
-
-let shapes=[];
-let undoStack=[];
-let redoStack=[];
-
-let gesture=null;
-let current=null;
-let graphicsVisible=true;
-
-let episodes=[];
-let toastTimer=null;
-let nextID=1;
-
-const SETTINGS_KEY="icevision07_settings";
-const HISTORY_LIMIT=50;
-
-const tools={
- graphics:[
-  ["pen","✎","Карандаш"],
-  ["arrow","➜","Стрелка"],
-  ["pass","⇢","Передача"],
-  ["curve","↷","Изогнутая"],
-  ["line","╱","Линия"],
-  ["circle","◯","Круг"],
-  ["zone","▧","Зона"],
-  ["triangle","△","Треугольник"],
-  ["cross","✕","Ошибка"],
-  ["text","Т","Текст"]
- ],
- players:[
-  ["marker","▼","Маячок"],
-  ["foot","⬭","Эллипс"],
-  ["player","🏒","Игрок"],
-  ["spot","◎","Подсветка"]
- ],
- manage:[
-  ["move","✥","Переместить"],
-  ["remove","🗑","Удалить"],
-  ["duplicate","⧉","Копия"]
- ],
- settings:[]
+A.get=function(id){
+ return document.getElementById(id);
 };
 
-function message(text){
- $("message").textContent=text;
-}
+var get=A.get;
 
-function notify(text){
- $("toast").textContent=text;
- $("toast").style.display="block";
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>{
-  $("toast").style.display="none";
- },2200);
-}
+A.video=null;
+A.localURL=null;
+A.aspect=16/9;
+A.fileKey="";
+A.graphicsReady=false;
+A.episodesReady=false;
+A.playerReady=false;
 
-function clone(value){
- return JSON.parse(JSON.stringify(value));
-}
+A.message=function(text){
+ get("message").textContent=text;
+};
 
-function limit(x,min,max){
- return Math.max(min,Math.min(max,x));
-}
+A.fit=function(){
 
-function fmt(t){
- if(!Number.isFinite(t))return "00:00";
+ var stage=get("stage");
+ var surface=get("surface");
 
- const h=Math.floor(t/3600);
- const m=Math.floor(t%3600/60);
- const s=Math.floor(t%60);
-
- return (h?h+":":"")+
- String(m).padStart(2,"0")+":"+
- String(s).padStart(2,"0");
-}
-
-function fit(){
- const w=stage.clientWidth;
- const h=stage.clientHeight;
+ var w=stage.clientWidth;
+ var h=stage.clientHeight;
 
  if(!w||!h)return;
 
- let sw=w;
- let sh=w/aspect;
+ var sw=w;
+ var sh=w/A.aspect;
 
  if(sh>h){
   sh=h;
-  sw=h*aspect;
+  sw=h*A.aspect;
  }
 
  surface.style.width=sw+"px";
  surface.style.height=sh+"px";
 
- VH=1600/aspect;
-
- svg.setAttribute(
-  "viewBox","0 0 1600 "+VH
- );
-}
-
-new ResizeObserver(fit).observe(stage);
-
-window.addEventListener("resize",fit);
-
-function saveSettings(){
- try{
-  localStorage.setItem(
-   SETTINGS_KEY,
-   JSON.stringify({
-    color,
-    width:$("width").value,
-    opacity:$("opacity").value,
-    markerSize:$("markerSize").value,
-    textSize:$("textSize").value,
-    playerNumber:$("playerNumber").value,
-    playerName:$("playerName").value,
-    speed:$("speed").value
-   })
-  );
- }catch(e){
-  message("Настройки не удалось сохранить");
+ if(A.resizeCanvas){
+  A.resizeCanvas();
  }
-}
+};
 
-function updateColors(){
- document.querySelectorAll("[data-color]")
- .forEach(b=>{
-  b.classList.toggle(
-   "selected",
-   b.dataset.color.toLowerCase()===
-   color.toLowerCase()
-  );
- });
+A.format=function(t){
 
- $("customColor").value=color;
-}
+ if(!Number.isFinite(t))return "00:00";
 
-function loadSettings(){
- try{
-  const data=JSON.parse(
-   localStorage.getItem(SETTINGS_KEY)||"{}"
-  );
+ var h=Math.floor(t/3600);
+ var m=Math.floor((t%3600)/60);
+ var s=Math.floor(t%60);
 
-  if(/^#[0-9a-f]{6}$/i.test(data.color)){
-   color=data.color;
+ return (h?h+":":"")+
+ String(m).padStart(2,"0")+":"+
+ String(s).padStart(2,"0");
+};
+
+A.closeMedia=function(){
+
+ if(A.video){
+  A.video.pause();
+  A.video=null;
+ }
+
+ if(A.localURL){
+  URL.revokeObjectURL(A.localURL);
+  A.localURL=null;
+ }
+
+ get("media").textContent="";
+
+ A.fileKey="";
+ A.aspect=16/9;
+
+ get("playerControls").classList.add("hidden");
+ get("episodes").classList.add("hidden");
+
+ get("play").textContent="▶";
+ get("mute").textContent="🔊";
+ get("seek").value=0;
+ get("time").textContent="00:00 / 00:00";
+
+ if(A.resetGraphics){
+  A.resetGraphics();
+ }
+
+ if(A.loadEpisodes){
+  A.loadEpisodes();
+ }
+
+ A.fit();
+};
+
+A.togglePlay=function(){
+
+ var v=A.video;
+
+ if(!v)return;
+
+ if(v.paused){
+
+  var result=v.play();
+
+  if(result&&result.catch){
+   result.catch(function(){
+    A.message("Не удалось воспроизвести видео");
+   });
   }
 
-  [
-   "width","opacity","markerSize",
-   "textSize","playerNumber",
-   "playerName","speed"
-  ].forEach(id=>{
-   if(data[id]!==undefined){
-    $(id).value=data[id];
-   }
-  });
- }catch(e){}
-
- $("opacityLabel").textContent=
- $("opacity").value+"%";
-
- updateColors();
-}
-
-document.querySelectorAll("[data-color]")
-.forEach(b=>{
- b.onclick=()=>{
-  color=b.dataset.color;
-  updateColors();
-  saveSettings();
- };
-});
-
-$("customColor").oninput=()=>{
- color=$("customColor").value;
- updateColors();
- saveSettings();
+ }else{
+  v.pause();
+ }
 };
 
-[
- "width","opacity","markerSize",
- "textSize","playerNumber","playerName"
-].forEach(id=>{
- $(id).addEventListener("input",()=>{
-  $("opacityLabel").textContent=
-  $("opacity").value+"%";
-  saveSettings();
- });
+A.step=function(seconds){
+
+ var v=A.video;
+
+ if(!v||!Number.isFinite(v.duration))return;
+
+ v.pause();
+
+ v.currentTime=Math.max(
+  0,
+  Math.min(v.duration,v.currentTime+seconds)
+ );
+};
+
+A.updateTime=function(){
+
+ var v=A.video;
+
+ if(!v)return;
+
+ if(Number.isFinite(v.duration)){
+  get("seek").max=v.duration;
+  get("seek").value=v.currentTime;
+ }
+
+ get("time").textContent=
+ A.format(v.currentTime)+" / "+
+ A.format(v.duration);
+};
+
+get("file").addEventListener(
+ "change",function(){
+
+ var file=this.files[0];
+
+ if(!file)return;
+
+ A.closeMedia();
+
+ A.fileKey="icevision071_"+
+ file.name+"_"+file.size+"_"+file.lastModified;
+
+ A.localURL=URL.createObjectURL(file);
+
+ var v=document.createElement("video");
+
+ A.video=v;
+
+ v.playsInline=true;
+ v.preload="metadata";
+
+ v.src=A.localURL;
+
+ v.playbackRate=
+ Number(get("speed").value)||1;
+
+ get("media").appendChild(v);
+
+ get("loader").classList.add("hidden");
+
+ get("playerControls")
+ .classList.remove("hidden");
+
+ v.onloadedmetadata=function(){
+
+  if(A.video!==v)return;
+
+  if(v.videoWidth&&v.videoHeight){
+   A.aspect=v.videoWidth/v.videoHeight;
+  }
+
+  A.fit();
+  A.updateTime();
+
+  A.message("Видео: "+file.name);
+ };
+
+ v.ontimeupdate=function(){
+  if(A.video===v)A.updateTime();
+ };
+
+ v.onplay=function(){
+  if(A.video===v){
+   get("play").textContent="⏸";
+  }
+ };
+
+ v.onpause=function(){
+  if(A.video===v){
+   get("play").textContent="▶";
+  }
+ };
+
+ v.onclick=A.togglePlay;
+
+ v.onerror=function(){
+  if(A.video===v){
+   alert(
+    "Браузер не смог открыть видео. "+
+    "Попробуйте файл MP4."
+   );
+  }
+ };
+
+ if(A.loadEpisodes){
+  A.loadEpisodes();
+ }
+
+ this.value="";
+
+ A.fit();
+
 });
 
-function updateHistory(){
- $("undo").disabled=!undoStack.length;
- $("redo").disabled=!redoStack.length;
+get("vkButton").onclick=function(){
 
- $("count").textContent=
- "Объектов: "+shapes.length;
+ var raw=get("url").value.trim();
+
+ if(!raw){
+  alert("Вставьте ссылку VK Видео");
+  return;
+ }
+
+ if(/<iframe/i.test(raw)){
+
+  var m=raw.match(
+   /src\s*=\s*["']([^"']+)["']/i
+  );
+
+  if(m){
+   raw=m[1].replace(/&amp;/g,"&");
+  }
+ }
+
+ if(raw.indexOf("//")===0){
+  raw="https:"+raw;
+ }
+
+ var src="";
+
+ try{
+
+  var url=new URL(raw);
+
+  if(
+   url.protocol!=="https:"||
+   !/(^|\.)(vk\.com|vkvideo\.ru|vk\.ru)$/i
+   .test(url.hostname)
+  ){
+   throw new Error("URL");
+  }
+
+  if(
+   url.pathname.endsWith("/video_ext.php")
+  ){
+
+   src=url.href;
+
+  }else{
+
+   var match=decodeURIComponent(url.href)
+   .match(/video(-?\d+)_(\d+)/);
+
+   if(!match)throw new Error("VK");
+
+   src=
+   "https://vkvideo.ru/video_ext.php?oid="+
+   match[1]+"&id="+match[2]+"&hd=2";
+  }
+
+ }catch(e){
+
+  alert(
+   "Ссылка не распознана. "+
+   "Попробуйте код встраивания VK Видео."
+  );
+
+  return;
+ }
+
+ A.closeMedia();
+
+ var frame=document.createElement("iframe");
+
+ frame.src=src;
+ frame.title="VK Видео";
+
+ frame.allow=
+ "autoplay; fullscreen; encrypted-media; "+
+ "picture-in-picture";
+
+ frame.allowFullscreen=true;
+
+ get("media").appendChild(frame);
+
+ get("loader").classList.add("hidden");
+
+ A.message("VK Видео • Режим просмотра");
+
+ A.fit();
+
+};
+
+get("videoMenu").onclick=function(){
+ get("loader").classList.toggle("hidden");
+ requestAnimationFrame(A.fit);
+};
+
+get("play").onclick=A.togglePlay;
+
+get("back10").onclick=function(){
+ A.step(-10);
+};
+
+get("back5").onclick=function(){
+ A.step(-5);
+};
+
+get("forward5").onclick=function(){
+ A.step(5);
+};
+
+get("forward10").onclick=function(){
+ A.step(10);
+};
+
+get("prevFrame").onclick=function(){
+ A.step(-0.04);
+};
+
+get("nextFrame").onclick=function(){
+ A.step(0.04);
+};
+
+get("seek").oninput=function(){
+
+ if(A.video&&Number.isFinite(A.video.duration)){
+  A.video.currentTime=Number(this.value);
+ }
+};
+
+get("speed").onchange=function(){
+
+ if(A.video){
+  A.video.playbackRate=Number(this.value);
+ }
+};
+
+get("mute").onclick=function(){
+
+ if(!A.video)return;
+
+ A.video.muted=!A.video.muted;
+
+ this.textContent=A.video.muted?"🔇":"🔊";
+};
+
+A.toggleUI=function(){
+
+ get("app").classList.toggle("clean");
+
+ requestAnimationFrame(A.fit);
+};
+
+get("hide").onclick=A.toggleUI;
+get("restore").onclick=A.toggleUI;
+get("compact").onclick=A.toggleUI;
+
+get("full").onclick=function(){
+
+ try{
+
+  if(document.fullscreenElement){
+
+   document.exitFullscreen();
+
+  }else if(get("app").requestFullscreen){
+
+   var result=
+   get("app").requestFullscreen();
+
+   if(result&&result.catch){
+    result.catch(A.toggleUI);
+   }
+
+  }else{
+   A.toggleUI();
+  }
+
+ }catch(e){
+  A.toggleUI();
+ }
+};
+
+window.addEventListener("resize",A.fit);
+
+document.addEventListener(
+ "fullscreenchange",A.fit
+);
+
+if(window.ResizeObserver){
+
+ A.observer=new ResizeObserver(function(){
+  A.fit();
+ });
+
+ A.observer.observe(get("stage"));
 }
 
-function remember(before){
- undoStack.push(
-  before===undefined?
-  clone(shapes):before
+A.playerReady=true;
+
+A.message("Видеоплеер готов");
+
+A.fit();
+
+})();
+</script>
+
+<script>
+(function(){
+
+"use strict";
+
+var A=window.ICE;
+var get=A.get;
+
+var canvas=get("canvas");
+
+var ctx=canvas.getContext("2d");
+
+if(!ctx){
+ throw new Error("Canvas недоступен");
+}
+
+var hit=document.createElement("canvas");
+
+hit.width=41;
+hit.height=41;
+
+var hc=hit.getContext(
+ "2d",{willReadFrequently:true}
+);
+
+var W=1600;
+var H=900;
+
+var shapes=[];
+var past=[];
+var future=[];
+
+var current=null;
+var pointer=null;
+var moving=null;
+
+var tool="view";
+var color="#ff3030";
+var visible=true;
+
+var definitions={
+
+ graphics:[
+  ["pen","✎ Карандаш"],
+  ["arrow","➜ Стрелка"],
+  ["pass","⇢ Передача"],
+  ["curve","↷ Изогнутая"],
+  ["line","╱ Линия"],
+  ["circle","◯ Круг"],
+  ["zone","▧ Зона"],
+  ["triangle","△ Треугольник"],
+  ["cross","✕ Ошибка"],
+  ["text","Т Текст"]
+ ],
+
+ players:[
+  ["marker","▼ Маячок"],
+  ["foot","⬭ Эллипс"],
+  ["player","🏒 Игрок"],
+  ["spot","◎ Подсветка"]
+ ],
+
+ objects:[
+  ["move","✥ Двигать"],
+  ["remove","🗑 Удалить"],
+  ["copy","⧉ Копия"]
+ ]
+
+};
+
+function clone(value){
+ return JSON.parse(JSON.stringify(value));
+}
+
+function saveHistory(snapshot){
+
+ past.push(
+  snapshot===undefined?
+  clone(shapes):snapshot
  );
 
- if(undoStack.length>HISTORY_LIMIT){
-  undoStack.shift();
+ if(past.length>40){
+  past.shift();
  }
 
- redoStack=[];
- updateHistory();
+ future=[];
 }
 
-function undo(){
- if(gesture||!undoStack.length)return;
+function buttons(){
 
- redoStack.push(clone(shapes));
- shapes=undoStack.pop();
-
- redraw();
- message("Действие отменено");
+ get("undo").disabled=!past.length;
+ get("redo").disabled=!future.length;
 }
 
-function redo(){
- if(gesture||!redoStack.length)return;
+function paint(c,s,hitTest){
 
- undoStack.push(clone(shapes));
- shapes=redoStack.pop();
+ var x=s.a.x;
+ var y=s.a.y;
+ var X=s.b.x;
+ var Y=s.b.y;
 
- redraw();
- message("Действие восстановлено");
-}
+ var k=s.size/100;
 
-$("undo").onclick=undo;
-$("redo").onclick=redo;
+ c.save();
 
-$("clear").onclick=()=>{
- if(gesture||!shapes.length)return;
+ c.globalAlpha=hitTest?1:s.opacity;
 
- remember();
- shapes=[];
- redraw();
+ c.strokeStyle=s.color;
+ c.fillStyle=s.color;
+ c.lineWidth=s.width;
+ c.lineCap="round";
+ c.lineJoin="round";
 
- message("Рисунки очищены • Можно отменить");
-};
+ function line(x1,y1,x2,y2){
 
-function node(tag,attrs={},parent=layer){
- const el=document.createElementNS(NS,tag);
-
- for(const [k,v] of Object.entries(attrs)){
-  el.setAttribute(k,String(v));
+  c.beginPath();
+  c.moveTo(x1,y1);
+  c.lineTo(x2,y2);
+  c.stroke();
  }
 
- parent.appendChild(el);
+ function arrowHead(angle){
 
- return el;
-}
+  var length=30+s.width*1.5;
 
-function drawShape(s,index,preview=false){
+  c.setLineDash([]);
 
- const x=s.a.x;
- const y=s.a.y;
- const X=s.b.x;
- const Y=s.b.y;
+  c.beginPath();
+  c.moveTo(X,Y);
 
- const c=s.color;
- const w=s.width;
- const scale=s.size/100;
+  c.lineTo(
+   X-length*Math.cos(angle-Math.PI/6),
+   Y-length*Math.sin(angle-Math.PI/6)
+  );
 
- const g=node("g",{
-  opacity:s.opacity,
-  "data-index":index
- });
+  c.lineTo(
+   X-length*Math.cos(angle+Math.PI/6),
+   Y-length*Math.sin(angle+Math.PI/6)
+  );
 
- if(preview){
-  g.setAttribute("pointer-events","none");
- }
-
- const stroke={
-  stroke:c,
-  "stroke-width":w,
-  "stroke-linecap":"round",
-  "stroke-linejoin":"round",
-  fill:"none"
- };
-
- function path(d,extra={}){
-
-  node("path",{
-   d,
-   fill:"none",
-   stroke:"transparent",
-   "stroke-width":Math.max(34,w+18),
-   "pointer-events":"stroke"
-  },g);
-
-  node("path",{
-   ...stroke,d,...extra
-  },g);
- }
-
- function arrowHead(tx,ty,angle){
-
-  const len=28+w*1.7;
-
-  const p1=[
-   tx-len*Math.cos(angle-Math.PI/6),
-   ty-len*Math.sin(angle-Math.PI/6)
-  ];
-
-  const p2=[
-   tx-len*Math.cos(angle+Math.PI/6),
-   ty-len*Math.sin(angle+Math.PI/6)
-  ];
-
-  node("polygon",{
-   points:
-   tx+","+ty+" "+
-   p1.join(",")+" "+p2.join(","),
-   fill:c
-  },g);
+  c.closePath();
+  c.fill();
  }
 
  function label(text,tx,ty,size){
 
-  const t=node("text",{
-   x:tx,y:ty,
-   fill:"#ffffff",
-   "font-size":size,
-   "font-family":"Arial,sans-serif",
-   "font-weight":"bold",
-   "text-anchor":"middle",
-   "dominant-baseline":"middle",
-   stroke:"#07111d",
-   "stroke-width":3,
-   "paint-order":"stroke"
-  },g);
+  c.save();
 
-  t.textContent=text;
+  c.font="bold "+size+"px Arial";
 
-  return t;
+  c.textAlign="center";
+  c.textBaseline="middle";
+
+  c.lineWidth=4;
+  c.strokeStyle="#06101c";
+  c.fillStyle="#ffffff";
+
+  c.strokeText(text,tx,ty);
+  c.fillText(text,tx,ty);
+
+  c.restore();
  }
 
  function foot(cx,cy){
 
-  node("ellipse",{
-   cx,cy,
-   rx:67*scale,
-   ry:19*scale,
-   fill:c,
-   "fill-opacity":.16,
-   stroke:c,
-   "stroke-width":Math.max(4,w),
-   filter:"url(#glow)",
-   "pointer-events":"all"
-  },g);
+  c.save();
 
-  node("ellipse",{
-   cx,cy,
-   rx:55*scale,
-   ry:14*scale,
-   fill:"none",
-   stroke:"#ffffff",
-   "stroke-width":2,
-   opacity:.75
-  },g);
+  if(!hitTest){
+   c.shadowColor=s.color;
+   c.shadowBlur=24;
+  }
+
+  c.beginPath();
+
+  c.ellipse(
+   cx,cy,68*k,19*k,0,0,Math.PI*2
+  );
+
+  c.lineWidth=Math.max(5,s.width);
+
+  c.stroke();
+
+  c.globalAlpha=hitTest?1:s.opacity*.22;
+
+  c.fill();
+
+  c.globalAlpha=hitTest?1:s.opacity;
+
+  c.shadowBlur=0;
+  c.strokeStyle="#ffffff";
+  c.lineWidth=2;
+
+  c.beginPath();
+
+  c.ellipse(
+   cx,cy,55*k,14*k,0,0,Math.PI*2
+  );
+
+  c.stroke();
+
+  c.restore();
  }
 
  function marker(cx,cy){
 
-  const r=35*scale;
+  var r=35*k;
 
-  node("polygon",{
-   points:
-    cx+","+cy+" "+
-    (cx-r*.8)+","+(cy-r*1.05)+" "+
-    (cx+r*.8)+","+(cy-r*1.05),
-   fill:c,
-   stroke:"#ffffff",
-   "stroke-width":2
-  },g);
+  c.save();
 
-  node("circle",{
-   cx,
-   cy:cy-r*1.85,
-   r,
-   fill:c,
-   stroke:"#ffffff",
-   "stroke-width":3
-  },g);
+  c.fillStyle=s.color;
+  c.strokeStyle="#ffffff";
+  c.lineWidth=2.5;
+
+  c.beginPath();
+
+  c.moveTo(cx,cy);
+  c.lineTo(cx-r*.85,cy-r*1.1);
+  c.lineTo(cx+r*.85,cy-r*1.1);
+
+  c.closePath();
+  c.fill();
+  c.stroke();
+
+  c.beginPath();
+
+  c.arc(
+   cx,cy-r*1.85,r,0,Math.PI*2
+  );
+
+  c.fill();
+  c.stroke();
 
   label(
    s.number||"•",
@@ -1313,178 +1472,178 @@ function drawShape(s,index,preview=false){
    r*1.08
   );
 
-  if(s.name){
+  if(s.surname){
 
-   const textWidth=Math.max(
-    105,
-    s.name.length*18
-   )*scale;
+   c.font="bold "+(25*k)+"px Arial";
 
-   node("rect",{
-    x:cx-textWidth/2,
-    y:cy-r*4.4,
-    width:textWidth,
-    height:42*scale,
-    rx:9*scale,
-    fill:"#08182c",
-    stroke:c,
-    "stroke-width":3
-   },g);
+   var tw=Math.max(
+    110*k,
+    c.measureText(s.surname).width+30*k
+   );
+
+   var ty=cy-r*4.45;
+
+   c.fillStyle="#0a1a2f";
+
+   c.fillRect(
+    cx-tw/2,ty,tw,43*k
+   );
+
+   c.strokeStyle=s.color;
+   c.lineWidth=3;
+
+   c.strokeRect(
+    cx-tw/2,ty,tw,43*k
+   );
 
    label(
-    s.name,
-    cx,
-    cy-r*4.4+21*scale,
-    25*scale
+    s.surname,
+    cx,ty+21.5*k,25*k
    );
   }
+
+  c.restore();
  }
 
  switch(s.type){
 
- case "pen":{
+ case "pen":
 
   if(s.points.length<2){
 
-   node("circle",{
-    cx:x,cy:y,
-    r:w/2,
-    fill:c
-   },g);
+   c.beginPath();
+
+   c.arc(
+    x,y,s.width/2,0,Math.PI*2
+   );
+
+   c.fill();
 
   }else{
 
-   const d=s.points.map((p,i)=>
-    (i?"L":"M")+p.x+" "+p.y
-   ).join(" ");
+   c.beginPath();
 
-   path(d);
+   c.moveTo(
+    s.points[0].x,s.points[0].y
+   );
+
+   for(var i=1;i<s.points.length;i++){
+
+    c.lineTo(
+     s.points[i].x,s.points[i].y
+    );
+   }
+
+   c.stroke();
   }
 
   break;
- }
 
  case "line":
 
-  path(`M${x} ${y} L${X} ${Y}`);
+  line(x,y,X,Y);
   break;
 
  case "arrow":
- case "pass":{
 
-  const extra=s.type==="pass"?
-   {"stroke-dasharray":"25 18"}:{};
+  line(x,y,X,Y);
 
-  path(`M${x} ${y} L${X} ${Y}`,extra);
+  arrowHead(Math.atan2(Y-y,X-x));
 
-  arrowHead(
-   X,Y,
-   Math.atan2(Y-y,X-x)
+  break;
+
+ case "pass":
+
+  c.setLineDash([24,17]);
+
+  line(x,y,X,Y);
+
+  arrowHead(Math.atan2(Y-y,X-x));
+
+  break;
+
+ case "curve":
+
+  var mx=(x+X)/2-(Y-y)*.35;
+  var my=(y+Y)/2+(X-x)*.35;
+
+  c.beginPath();
+  c.moveTo(x,y);
+  c.quadraticCurveTo(mx,my,X,Y);
+  c.stroke();
+
+  arrowHead(Math.atan2(Y-my,X-mx));
+
+  break;
+
+ case "circle":
+
+  c.beginPath();
+
+  c.arc(
+   x,y,
+   Math.max(28,Math.hypot(X-x,Y-y)),
+   0,Math.PI*2
   );
 
-  break;
- }
+  c.stroke();
 
- case "curve":{
-
-  const cx=(x+X)/2-(Y-y)*.35;
-  const cy=(y+Y)/2+(X-x)*.35;
-
-  path(
-   `M${x} ${y} Q${cx} ${cy} ${X} ${Y}`
-  );
-
-  arrowHead(
-   X,Y,
-   Math.atan2(Y-cy,X-cx)
-  );
+  if(hitTest)c.fill();
 
   break;
- }
 
- case "circle":{
+ case "zone":
 
-  const r=Math.max(
-   27,Math.hypot(X-x,Y-y)
-  );
+  c.globalAlpha=hitTest?1:s.opacity*.24;
 
-  node("circle",{
-   ...stroke,
-   cx:x,cy:y,r,
-   fill:"transparent",
-   "pointer-events":"all"
-  },g);
+  c.fillRect(x,y,X-x,Y-y);
+
+  c.globalAlpha=hitTest?1:s.opacity;
+
+  c.strokeRect(x,y,X-x,Y-y);
 
   break;
- }
 
- case "zone":{
+ case "triangle":
 
-  node("rect",{
-   ...stroke,
-   x:Math.min(x,X),
-   y:Math.min(y,Y),
-   width:Math.max(8,Math.abs(X-x)),
-   height:Math.max(8,Math.abs(Y-y)),
-   rx:8,
-   fill:c,
-   "fill-opacity":.23,
-   "pointer-events":"all"
-  },g);
+  c.beginPath();
 
-  break;
- }
+  c.moveTo((x+X)/2,y);
+  c.lineTo(x,Y);
+  c.lineTo(X,Y);
 
- case "triangle":{
+  c.closePath();
 
-  const mid=(x+X)/2;
+  c.stroke();
 
-  node("polygon",{
-   ...stroke,
-   points:
-    mid+","+y+" "+
-    x+","+Y+" "+
-    X+","+Y,
-   fill:c,
-   "fill-opacity":.15,
-   "pointer-events":"all"
-  },g);
+  c.globalAlpha=hitTest?1:s.opacity*.18;
+
+  c.fill();
 
   break;
- }
 
- case "cross":{
+ case "cross":
 
-  const r=35*scale;
+  var r=35*k;
 
-  path(
-   `M${X-r} ${Y-r} L${X+r} ${Y+r}`
-  );
-
-  path(
-   `M${X+r} ${Y-r} L${X-r} ${Y+r}`
-  );
+  line(X-r,Y-r,X+r,Y+r);
+  line(X+r,Y-r,X-r,Y+r);
 
   break;
- }
 
- case "text":{
+ case "text":
 
-  const t=node("text",{
-   x:X,y:Y,
-   fill:c,
-   "font-size":s.textSize,
-   "font-family":"Arial,sans-serif",
-   "font-weight":"bold",
-   stroke:"#050b13",
-   "stroke-width":5,
-   "paint-order":"stroke"
-  },g);
+  c.font="bold "+s.textSize+"px Arial";
 
-  t.textContent=s.text;
+  c.lineWidth=5;
+  c.strokeStyle="#05111e";
+
+  c.strokeText(s.text,X,Y);
+
+  c.fillStyle=s.color;
+  c.fillText(s.text,X,Y);
 
   break;
- }
 
  case "marker":
 
@@ -1499,329 +1658,432 @@ function drawShape(s,index,preview=false){
  case "player":
 
   foot(X,Y);
-  marker(X,Y-165*scale);
+
+  marker(X,Y-165*k);
 
   break;
 
- case "spot":{
+ case "spot":
 
-  const r=Math.max(
-   90*scale,
-   Math.hypot(X-x,Y-y)
+  var radius=Math.max(
+   90*k,Math.hypot(X-x,Y-y)
   );
 
-  const d=
-   "M0 0 H1600 V"+VH+" H0 Z "+
-   "M"+(x-r)+" "+y+
-   " a"+r+" "+r+" 0 1 0 "+(2*r)+" 0"+
-   " a"+r+" "+r+" 0 1 0 "+(-2*r)+" 0";
+  if(!hitTest){
 
-  node("path",{
-   d,
-   fill:"#000000",
-   "fill-opacity":.59,
-   "fill-rule":"evenodd",
-   "pointer-events":"none"
-  },g);
+   c.save();
 
-  node("circle",{
-   cx:x,cy:y,r,
-   stroke:c,
-   "stroke-width":w,
-   fill:"transparent",
-   "pointer-events":"all"
-  },g);
+   c.fillStyle="#000000";
+   c.globalAlpha=s.opacity*.62;
+
+   c.beginPath();
+   c.rect(0,0,W,H);
+
+   c.moveTo(x+radius,y);
+
+   c.arc(
+    x,y,radius,0,Math.PI*2
+   );
+
+   c.fill("evenodd");
+
+   c.restore();
+  }
+
+  c.beginPath();
+
+  c.arc(
+   x,y,radius,0,Math.PI*2
+  );
+
+  c.stroke();
+
+  if(hitTest)c.fill();
 
   break;
  }
 
- }
-
+ c.restore();
 }
 
 function redraw(){
 
- layer.replaceChildren();
+ ctx.clearRect(0,0,W,H);
 
- layer.style.display=
- graphicsVisible?"":"none";
+ if(visible){
 
- shapes.forEach((s,i)=>{
-  drawShape(s,i);
- });
+  shapes.forEach(function(s){
+   paint(ctx,s,false);
+  });
 
- if(current){
-  drawShape(current,-1,true);
+  if(current){
+   paint(ctx,current,false);
+  }
  }
 
- updateHistory();
+ buttons();
 }
 
-function cancelGesture(){
+A.resizeCanvas=function(){
 
- if(gesture&&gesture.before){
-  shapes=gesture.before;
+ var rect=canvas.getBoundingClientRect();
+
+ if(!rect.width||!rect.height)return;
+
+ H=W/A.aspect;
+
+ var ratio=Math.min(
+  window.devicePixelRatio||1,2.5
+ );
+
+ var cw=Math.max(
+  1,Math.round(rect.width*ratio)
+ );
+
+ var ch=Math.max(
+  1,Math.round(rect.height*ratio)
+ );
+
+ if(canvas.width!==cw){
+  canvas.width=cw;
  }
 
- gesture=null;
- current=null;
+ if(canvas.height!==ch){
+  canvas.height=ch;
+ }
+
+ ctx.setTransform(
+  cw/W,0,0,ch/H,0,0
+ );
 
  redraw();
-}
+};
 
-function selectTool(t){
+function select(t){
 
- if(gesture)cancelGesture();
+ if(moving){
+  shapes=moving.before;
+ }
+
+ pointer=null;
+ moving=null;
+ current=null;
 
  tool=t;
 
+ canvas.style.pointerEvents=
+ t==="view"?"none":"auto";
+
  if(t!=="view"){
-  graphicsVisible=true;
+  visible=true;
  }
 
- svg.classList.toggle(
-  "edit",t!=="view"
- );
-
- $("viewButton").classList.toggle(
-  "active",t==="view"
- );
-
  document.querySelectorAll("[data-tool]")
- .forEach(b=>{
+ .forEach(function(b){
+
   b.classList.toggle(
    "active",b.dataset.tool===t
   );
  });
 
- $("textSettings").classList.toggle(
+ get("textSettings").classList.toggle(
   "hidden",t!=="text"
  );
 
- if(t==="view"){
-  message("Просмотр видео");
- }else{
+ var active=document.querySelector(
+  '[data-tool="'+t+'"]'
+ );
 
-  const item=Object.values(tools)
-   .flat()
-   .find(a=>a[0]===t);
-
-  if(item){
-   message("Инструмент: "+item[2]);
-  }
- }
+ A.message(
+  active?
+  active.textContent:
+  "Режим просмотра"
+ );
 
  redraw();
 }
 
-function showTab(t){
-
- tab=t;
- selectTool("view");
+function openTab(tab){
 
  document.querySelectorAll("[data-tab]")
- .forEach(b=>{
+ .forEach(function(b){
+
   b.classList.toggle(
-   "active",b.dataset.tab===t
+   "active",b.dataset.tab===tab
   );
  });
 
- $("toolrow").replaceChildren();
+ var row=get("toolRow");
 
- $("playerSettings").classList.toggle(
-  "hidden",t!=="players"
+ row.textContent="";
+
+ var list=definitions[tab]||[];
+
+ row.classList.toggle(
+  "hidden",!list.length
  );
 
- $("settings").classList.toggle(
-  "hidden",
-  !["graphics","players","settings"].includes(t)
- );
+ list.forEach(function(item){
 
- $("extraSettings").classList.toggle(
-  "hidden",t!=="settings"
- );
+  var b=document.createElement("button");
 
- $("toolrow").classList.toggle(
-  "hidden",!tools[t]||!tools[t].length
- );
-
- (tools[t]||[]).forEach(item=>{
-
-  const b=document.createElement("button");
   b.dataset.tool=item[0];
-  b.className="tool";
+  b.textContent=item[1];
 
-  const icon=document.createElement("span");
-  icon.className="symbol";
-  icon.textContent=item[1];
+  b.onclick=function(){
 
-  b.appendChild(icon);
-  b.appendChild(document.createTextNode(item[2]));
-
-  b.onclick=()=>{
-   selectTool(item[0]);
+   select(item[0]);
 
    if(item[0]==="text"){
-    $("comment").focus();
+    get("comment").focus();
    }
   };
 
-  $("toolrow").appendChild(b);
+  row.appendChild(b);
  });
 
- if(t==="manage"){
-  selectTool("move");
+ get("playerSettings").classList.toggle(
+  "hidden",tab!=="players"
+ );
+
+ get("colors").classList.toggle(
+  "hidden",
+  tab!=="graphics"&&
+  tab!=="players"&&
+  tab!=="settings"
+ );
+
+ get("extraSettings").classList.toggle(
+  "hidden",tab!=="settings"
+ );
+
+ if(list.length){
+
+  select(list[0][0]);
+
+ }else{
+
+  select("view");
+
+  if(tab==="settings"){
+   A.message("Настройки графики");
+  }
  }
 
- if(t==="graphics"){
-  selectTool("pen");
- }
-
- if(t==="players"){
-  selectTool("marker");
- }
-
- if(t==="settings"){
-  message("Настройки новых рисунков");
- }
-
+ requestAnimationFrame(A.fit);
 }
 
 document.querySelectorAll("[data-tab]")
-.forEach(b=>{
- b.onclick=()=>showTab(b.dataset.tab);
+.forEach(function(b){
+
+ b.onclick=function(){
+  openTab(b.dataset.tab);
+ };
 });
 
-$("viewButton").onclick=()=>{
- showTab("");
- selectTool("view");
-};
+function saveSettings(){
 
-$("toggleGraphics").onclick=()=>{
+ try{
 
- graphicsVisible=!graphicsVisible;
+  localStorage.setItem(
+   "icevision071_settings",
+   JSON.stringify({
+    color:color,
+    width:get("width").value,
+    size:get("size").value,
+    number:get("number").value,
+    surname:get("surname").value,
+    opacity:get("opacity").value,
+    textSize:get("textSize").value
+   })
+  );
 
- if(!graphicsVisible){
-  selectTool("view");
+ }catch(e){}
+}
+
+function loadSettings(){
+
+ try{
+
+  var data=JSON.parse(
+   localStorage.getItem(
+    "icevision071_settings"
+   )||"{}"
+  );
+
+  if(/^#[0-9a-f]{6}$/i.test(data.color)){
+   color=data.color;
+  }
+
+  [
+   "width","size","number",
+   "surname","opacity","textSize"
+  ].forEach(function(id){
+
+   if(data[id]!==undefined){
+    get(id).value=data[id];
+   }
+  });
+
+ }catch(e){}
+
+ get("opacityValue").textContent=
+ get("opacity").value+"%";
+
+ document.querySelectorAll("[data-color]")
+ .forEach(function(b){
+
+  b.classList.toggle(
+   "selected",b.dataset.color===color
+  );
+ });
+}
+
+document.querySelectorAll("[data-color]")
+.forEach(function(b){
+
+ b.onclick=function(){
+
+  color=b.dataset.color;
+
+  document.querySelectorAll("[data-color]")
+  .forEach(function(el){
+   el.classList.remove("selected");
+  });
+
+  b.classList.add("selected");
+
+  saveSettings();
+ };
+});
+
+[
+ "width","size","number",
+ "surname","opacity","textSize"
+].forEach(function(id){
+
+ get(id).addEventListener(
+  "input",function(){
+
+   get("opacityValue").textContent=
+   get("opacity").value+"%";
+
+   saveSettings();
+  }
+ );
+});
+
+function point(e){
+
+ var rect=canvas.getBoundingClientRect();
+
+ return {
+  x:(e.clientX-rect.left)/rect.width*W,
+  y:(e.clientY-rect.top)/rect.height*H
+ };
+}
+
+function findObject(p){
+
+ for(var i=shapes.length-1;i>=0;i--){
+
+  hc.setTransform(1,0,0,1,0,0);
+
+  hc.clearRect(0,0,41,41);
+
+  hc.setTransform(
+   1,0,0,1,20-p.x,20-p.y
+  );
+
+  paint(hc,shapes[i],true);
+
+  var pixels=hc.getImageData(
+   0,0,41,41
+  ).data;
+
+  for(var k=3;k<pixels.length;k+=4){
+
+   if(pixels[k]>25){
+    return i;
+   }
+  }
  }
 
- redraw();
-
- message(
-  graphicsVisible?
-  "Графика показана":
-  "Графика скрыта"
- );
-};
-
-function getPoint(e){
-
- const r=svg.getBoundingClientRect();
-
- return {
-  x:limit(
-   (e.clientX-r.left)/r.width*1600,
-   0,1600
-  ),
-  y:limit(
-   (e.clientY-r.top)/r.height*VH,
-   0,VH
-  )
- };
+ return -1;
 }
 
-function translateShape(s,dx,dy){
+function translate(s,dx,dy){
 
- const shift=p=>({
-  x:p.x+dx,
-  y:p.y+dy
- });
+ var result=clone(s);
 
- return {
-  ...s,
-  a:shift(s.a),
-  b:shift(s.b),
-  points:s.points.map(shift)
- };
+ function shift(p){
+  return {
+   x:p.x+dx,
+   y:p.y+dy
+  };
+ }
+
+ result.a=shift(s.a);
+ result.b=shift(s.b);
+
+ result.points=s.points.map(shift);
+
+ return result;
 }
 
-function newShape(p){
+canvas.addEventListener(
+ "pointerdown",function(e){
 
- return {
-  id:nextID++,
-  type:tool,
-  color,
-  width:Number($("width").value),
-  opacity:Number($("opacity").value)/100,
-  size:Number($("markerSize").value),
-  number:$("playerNumber").value.slice(0,2),
-  name:$("playerName").value.trim(),
-  text:$("comment").value.trim(),
-  textSize:Number($("textSize").value),
-  a:{...p},
-  b:{...p},
-  points:[{...p}]
- };
-}
-
-svg.addEventListener("pointerdown",e=>{
-
- if(tool==="view"||gesture)return;
+ if(tool==="view"||pointer!==null)return;
 
  e.preventDefault();
 
- const p=getPoint(e);
+ var p=point(e);
 
  if(
-  ["move","remove","duplicate"].includes(tool)
+  tool==="move"||
+  tool==="remove"||
+  tool==="copy"
  ){
 
-  const group=e.target.closest("[data-index]");
+  var index=findObject(p);
 
-  if(!group){
-   message("Нажмите на графический объект");
+  if(index<0){
+   A.message("Нажмите на рисунок");
    return;
   }
 
-  const index=Number(
-   group.getAttribute("data-index")
-  );
-
-  if(index<0||!shapes[index])return;
-
   if(tool==="remove"){
 
-   remember();
+   saveHistory();
 
    shapes.splice(index,1);
 
    redraw();
-   message("Объект удалён");
+
+   A.message("Объект удалён");
+
    return;
   }
 
-  if(tool==="duplicate"){
+  if(tool==="copy"){
 
-   remember();
+   saveHistory();
 
-   const copy=translateShape(
-    shapes[index],35,35
+   shapes.push(
+    translate(shapes[index],35,35)
    );
 
-   copy.id=nextID++;
-
-   shapes.push(copy);
-
    redraw();
-   message("Объект скопирован");
+
+   A.message("Объект скопирован");
+
    return;
   }
 
-  gesture={
-   id:e.pointerId,
-   mode:"move",
+  moving={
+   index:index,
    origin:p,
-   index,
    original:clone(shapes[index]),
    before:clone(shapes),
    changed:false
@@ -1831,49 +2093,63 @@ svg.addEventListener("pointerdown",e=>{
 
   if(
    tool==="text"&&
-   !$("comment").value.trim()
+   !get("comment").value.trim()
   ){
-   notify("Сначала напишите комментарий");
-   $("comment").focus();
+
+   A.message("Введите текст комментария");
+
+   get("comment").focus();
+
    return;
   }
 
-  gesture={
-   id:e.pointerId,
-   mode:"draw"
+  current={
+   type:tool,
+   color:color,
+   width:Number(get("width").value),
+   opacity:Number(get("opacity").value)/100,
+   size:Number(get("size").value),
+   number:get("number").value.slice(0,2),
+   surname:get("surname").value.trim(),
+   text:get("comment").value.trim(),
+   textSize:Number(get("textSize").value),
+   a:p,
+   b:p,
+   points:[p]
   };
-
-  current=newShape(p);
-
-  redraw();
  }
 
- svg.setPointerCapture(e.pointerId);
+ pointer=e.pointerId;
+
+ canvas.setPointerCapture(pointer);
+
+ redraw();
 
 });
 
-svg.addEventListener("pointermove",e=>{
+canvas.addEventListener(
+ "pointermove",function(e){
 
- if(!gesture||e.pointerId!==gesture.id)return;
+ if(pointer!==e.pointerId)return;
 
  e.preventDefault();
 
- const p=getPoint(e);
+ var p=point(e);
 
- if(gesture.mode==="move"){
+ if(moving){
 
-  const dx=p.x-gesture.origin.x;
-  const dy=p.y-gesture.origin.y;
+  var dx=p.x-moving.origin.x;
+  var dy=p.y-moving.origin.y;
 
   if(
-   !gesture.changed&&
+   !moving.changed&&
    Math.hypot(dx,dy)<3
   )return;
 
-  gesture.changed=true;
+  moving.changed=true;
 
-  shapes[gesture.index]=translateShape(
-   gesture.original,dx,dy
+  shapes[moving.index]=translate(
+   moving.original,dx,dy
   );
 
  }else if(current){
@@ -1882,13 +2158,13 @@ svg.addEventListener("pointermove",e=>{
 
   if(current.type==="pen"){
 
-   const last=current.points[
+   var last=current.points[
     current.points.length-1
    ];
 
    if(
     Math.hypot(
-     last.x-p.x,last.y-p.y
+     p.x-last.x,p.y-last.y
     )>2
    ){
     current.points.push(p);
@@ -1900,353 +2176,288 @@ svg.addEventListener("pointermove",e=>{
 
 });
 
-svg.addEventListener("pointerup",e=>{
+canvas.addEventListener(
+ "pointerup",function(e){
 
- if(!gesture||e.pointerId!==gesture.id)return;
+ if(pointer!==e.pointerId)return;
 
- if(gesture.mode==="move"){
+ if(moving){
 
-  if(gesture.changed){
-   remember(gesture.before);
-   message("Объект перемещён");
+  if(moving.changed){
+   saveHistory(moving.before);
+   A.message("Объект перемещён");
   }
 
  }else if(current){
 
-  current.b=getPoint(e);
+  current.b=point(e);
 
   if(current.type==="pen"){
    current.points.push(current.b);
   }
 
-  remember();
+  saveHistory();
 
   shapes.push(current);
  }
 
  current=null;
- gesture=null;
+ moving=null;
+ pointer=null;
 
  redraw();
 
 });
 
-svg.addEventListener("pointercancel",e=>{
- if(gesture&&e.pointerId===gesture.id){
-  cancelGesture();
- }
-});
+function cancel(e){
 
-svg.addEventListener("lostpointercapture",e=>{
- if(gesture&&e.pointerId===gesture.id){
-  cancelGesture();
- }
-});
+ if(pointer!==e.pointerId)return;
 
-function resetMedia(){
-
- if(video){
-  video.pause();
-  video=null;
+ if(moving){
+  shapes=moving.before;
  }
 
- if(localURL){
-  URL.revokeObjectURL(localURL);
-  localURL=null;
+ pointer=null;
+ current=null;
+ moving=null;
+
+ redraw();
+}
+
+canvas.addEventListener(
+ "pointercancel",cancel
+);
+
+canvas.addEventListener(
+ "lostpointercapture",cancel
+);
+
+get("undo").onclick=function(){
+
+ if(!past.length||pointer!==null)return;
+
+ future.push(clone(shapes));
+
+ shapes=past.pop();
+
+ redraw();
+
+ A.message("Действие отменено");
+};
+
+get("redo").onclick=function(){
+
+ if(!future.length||pointer!==null)return;
+
+ past.push(clone(shapes));
+
+ shapes=future.pop();
+
+ redraw();
+
+ A.message("Действие возвращено");
+};
+
+get("clear").onclick=function(){
+
+ if(!shapes.length||pointer!==null)return;
+
+ saveHistory();
+
+ shapes=[];
+
+ redraw();
+
+ A.message("Очищено • Можно отменить");
+};
+
+get("showGraphics").onclick=function(){
+
+ visible=!visible;
+
+ if(!visible){
+  select("view");
  }
 
- media.replaceChildren();
+ redraw();
 
- gesture=null;
+ A.message(
+  visible?
+  "Графика показана":
+  "Графика скрыта"
+ );
+};
+
+A.resetGraphics=function(){
+
+ moving=null;
+ pointer=null;
  current=null;
 
  shapes=[];
- undoStack=[];
- redoStack=[];
+ past=[];
+ future=[];
 
- episodes=[];
- fileKey="";
+ visible=true;
 
- aspect=16/9;
+ openTab("view");
 
- $("localControls").classList.add("hidden");
- $("episodes").classList.add("hidden");
-
- $("time").textContent="00:00 / 00:00";
- $("seek").value=0;
-
- $("play").textContent="▶";
- $("mute").textContent="🔊";
-
- graphicsVisible=true;
-
- showTab("");
-
- fit();
  redraw();
- renderEpisodes();
-}
-
-$("openLoader").onclick=()=>{
- $("loader").classList.toggle("hidden");
 };
 
-$("openFile").onclick=()=>{
- $("fileInput").click();
+A.getShapes=function(){
+ return clone(shapes);
 };
 
-$("loadVK").onclick=()=>{
+A.setShapes=function(data){
 
- let raw=$("url").value.trim();
+ moving=null;
+ pointer=null;
+ current=null;
 
- if(!raw){
-  notify("Вставьте ссылку VK Видео");
-  return;
- }
+ saveHistory();
 
- if(/<iframe/i.test(raw)){
+ shapes=clone(data);
 
-  const m=raw.match(
-   /src\s*=\s*["']([^"']+)["']/i
-  );
+ visible=true;
 
-  if(m){
-   raw=m[1].replace(/&amp;/g,"&");
-  }
- }
+ openTab("view");
 
- if(raw.startsWith("//")){
-  raw="https:"+raw;
- }
+ redraw();
+};
+
+loadSettings();
+
+openTab("view");
+
+A.resizeCanvas();
+
+A.graphicsReady=true;
+
+})();
+</script>
+
+<script>
+(function(){
+
+"use strict";
+
+var A=window.ICE;
+var get=A.get;
+
+var episodes=[];
+
+function persist(){
+
+ if(!A.fileKey)return false;
 
  try{
 
-  const link=new URL(raw);
+  localStorage.setItem(
+   A.fileKey,JSON.stringify(episodes)
+  );
 
-  if(
-   link.protocol!=="https:"||
-   !/(^|\.)(vk\.com|vkvideo\.ru|vk\.ru)$/i
-    .test(link.hostname)
-  ){
-   throw new Error();
-  }
-
-  let src="";
-
-  if(
-   link.pathname.endsWith("/video_ext.php")
-  ){
-
-   src=link.href;
-
-  }else{
-
-   const match=decodeURIComponent(link.href)
-    .match(/video(-?\d+)_(\d+)/);
-
-   if(!match)throw new Error();
-
-   src=
-    "https://vkvideo.ru/video_ext.php?oid="+
-    match[1]+"&id="+match[2]+"&hd=2";
-  }
-
-  resetMedia();
-
-  const frame=document.createElement("iframe");
-
-  frame.src=src;
-
-  frame.allow=
-   "autoplay; fullscreen; encrypted-media; "+
-   "picture-in-picture";
-
-  frame.allowFullscreen=true;
-  frame.title="VK Видео";
-
-  media.appendChild(frame);
-
-  $("loader").classList.add("hidden");
-
-  message("VK Видео • Выберите инструмент");
-
-  fit();
+  return true;
 
  }catch(e){
 
   alert(
-   "Не удалось распознать ссылку. "+
-   "Используйте код встраивания VK Видео."
+   "Не удалось сохранить эпизод. "+
+   "Возможно, недостаточно памяти браузера."
   );
- }
-};
 
-$("fileInput").addEventListener(
-"change",()=>{
-
- const file=$("fileInput").files[0];
-
- if(!file)return;
-
- resetMedia();
-
- fileKey=
- "icevision07_ep_"+
- file.name+"_"+file.size+"_"+file.lastModified;
-
- localURL=URL.createObjectURL(file);
-
- const v=document.createElement("video");
-
- video=v;
-
- v.src=localURL;
- v.playsInline=true;
- v.preload="metadata";
-
- v.playbackRate=
- Number($("speed").value)||1;
-
- media.appendChild(v);
-
- $("loader").classList.add("hidden");
- $("localControls").classList.remove("hidden");
-
- v.onloadedmetadata=()=>{
-
-  if(video!==v)return;
-
-  if(v.videoWidth&&v.videoHeight){
-   aspect=v.videoWidth/v.videoHeight;
-  }
-
-  if(Number.isFinite(v.duration)){
-   $("seek").max=v.duration;
-  }
-
-  fit();
-  redraw();
-  updateTime();
-
-  message("Видео: "+file.name);
- };
-
- v.ontimeupdate=()=>{
-  if(video===v)updateTime();
- };
-
- v.onplay=()=>{
-  if(video===v)$("play").textContent="⏸";
- };
-
- v.onpause=()=>{
-  if(video===v)$("play").textContent="▶";
- };
-
- v.onerror=()=>{
-  if(video===v){
-   notify("Не удалось открыть формат видео");
-  }
- };
-
- v.onclick=togglePlay;
-
- loadEpisodes();
-
- $("fileInput").value="";
-
- fit();
-
-});
-
-function updateTime(){
-
- if(!video)return;
-
- $("seek").value=video.currentTime;
-
- $("time").textContent=
- fmt(video.currentTime)+
- " / "+fmt(video.duration);
-}
-
-function togglePlay(){
-
- if(!video)return;
-
- if(video.paused){
-
-  video.play().catch(()=>{
-   notify("Не удалось запустить видео");
-  });
-
- }else{
-
-  video.pause();
+  return false;
  }
 }
 
-function step(seconds){
+function render(){
 
- if(!video)return;
+ var list=get("episodeList");
 
- video.pause();
+ list.textContent="";
 
- const max=Number.isFinite(video.duration)?
- video.duration:Infinity;
+ get("saveEpisode").disabled=!A.video;
 
- video.currentTime=limit(
-  video.currentTime+seconds,0,max
- );
+ get("episodeInfo").textContent=
+ A.video?
+ "Эпизодов: "+episodes.length+
+ ". Сохраняются на этом устройстве.":
+ "Для работы с эпизодами откройте "+
+ "видео из памяти телефона.";
+
+ episodes.forEach(function(ep,index){
+
+  var row=document.createElement("div");
+
+  row.className="episode";
+
+  var open=document.createElement("button");
+
+  open.textContent=
+  A.format(ep.time)+" • "+ep.title;
+
+  open.onclick=function(){
+
+   if(
+    !A.video||
+    !Number.isFinite(A.video.duration)
+   ){
+    A.message("Дождитесь загрузки видео");
+    return;
+   }
+
+   A.video.pause();
+
+   A.video.currentTime=
+   Math.min(A.video.duration,ep.time);
+
+   if(A.setShapes){
+    A.setShapes(ep.shapes||[]);
+   }
+
+   get("episodes").classList.add("hidden");
+
+   A.message("Эпизод: "+ep.title);
+  };
+
+  var del=document.createElement("button");
+
+  del.className="danger";
+
+  del.textContent="🗑";
+
+  del.onclick=function(){
+
+   if(!confirm("Удалить эпизод?"))return;
+
+   var old=episodes.slice();
+
+   episodes.splice(index,1);
+
+   if(!persist()){
+    episodes=old;
+   }
+
+   render();
+  };
+
+  row.appendChild(open);
+  row.appendChild(del);
+
+  list.appendChild(row);
+ });
 }
 
-$("play").onclick=togglePlay;
-
-$("back10").onclick=()=>step(-10);
-$("back5").onclick=()=>step(-5);
-$("prevFrame").onclick=()=>step(-.04);
-
-$("nextFrame").onclick=()=>step(.04);
-$("next5").onclick=()=>step(5);
-$("next10").onclick=()=>step(10);
-
-$("speed").onchange=()=>{
-
- if(video){
-  video.playbackRate=Number($("speed").value);
- }
-
- saveSettings();
-};
-
-$("seek").oninput=()=>{
-
- if(video){
-  video.currentTime=
-   Number($("seek").value);
- }
-};
-
-$("mute").onclick=()=>{
-
- if(!video)return;
-
- video.muted=!video.muted;
-
- $("mute").textContent=
- video.muted?"🔇":"🔊";
-};
-
-function loadEpisodes(){
+A.loadEpisodes=function(){
 
  episodes=[];
 
- if(fileKey){
+ if(A.fileKey){
 
   try{
 
-   const data=JSON.parse(
-    localStorage.getItem(fileKey)||"[]"
+   var data=JSON.parse(
+    localStorage.getItem(A.fileKey)||"[]"
    );
 
    if(Array.isArray(data)){
@@ -2258,273 +2469,150 @@ function loadEpisodes(){
   }
  }
 
- renderEpisodes();
-}
+ render();
+};
 
-function persistEpisodes(){
+function openPanel(){
 
- if(!fileKey)return false;
-
- try{
-
-  localStorage.setItem(
-   fileKey,JSON.stringify(episodes)
-  );
-
-  return true;
-
- }catch(e){
-
-  alert(
-   "Не хватает памяти браузера. "+
-   "Эпизод не сохранён."
-  );
-
-  return false;
+ if(A.video){
+  A.video.pause();
  }
+
+ get("episodes").classList.remove("hidden");
+
+ render();
 }
 
-function renderEpisodes(){
+get("episodeMenu").onclick=function(){
 
- $("episodeList").replaceChildren();
-
- $("saveEpisode").disabled=!video;
-
- $("episodeInfo").textContent=video?
-  "Эпизодов: "+episodes.length+
-  ". Данные сохраняются на этом устройстве.":
-  "Эпизоды доступны для видео из памяти устройства.";
-
- episodes.forEach((ep,index)=>{
-
-  const row=document.createElement("div");
-  row.className="episode";
-
-  const open=document.createElement("button");
-  open.className="openEpisode";
-
-  open.textContent=
-   fmt(ep.time)+" • "+ep.title;
-
-  open.onclick=()=>{
-
-   if(!video||!Number.isFinite(video.duration)){
-    notify("Дождитесь загрузки видео");
-    return;
-   }
-
-   if(gesture)cancelGesture();
-
-   video.pause();
-
-   video.currentTime=limit(
-    Number(ep.time),0,video.duration
-   );
-
-   remember();
-
-   shapes=clone(ep.shapes||[]);
-
-   graphicsVisible=true;
-
-   showTab("");
-
-   $("episodes").classList.add("hidden");
-
-   redraw();
-
-   message("Эпизод: "+ep.title);
-  };
-
-  const del=document.createElement("button");
-
-  del.className="danger";
-  del.textContent="🗑";
-
-  del.onclick=()=>{
-
-   if(!confirm("Удалить этот эпизод?")){
-    return;
-   }
-
-   const old=episodes.slice();
-
-   episodes.splice(index,1);
-
-   if(!persistEpisodes()){
-    episodes=old;
-   }
-
-   renderEpisodes();
-  };
-
-  row.append(open,del);
-  $("episodeList").appendChild(row);
- });
-
-}
-
-function openEpisodes(){
-
- if(video)video.pause();
-
- $("episodes").classList.remove("hidden");
-
- renderEpisodes();
-}
-
-$("openEpisodes").onclick=()=>{
-
- if($("episodes").classList.contains("hidden")){
-  openEpisodes();
+ if(
+  get("episodes").classList.contains("hidden")
+ ){
+  openPanel();
  }else{
-  $("episodes").classList.add("hidden");
+  get("episodes").classList.add("hidden");
  }
 };
 
-$("closeEpisodes").onclick=()=>{
- $("episodes").classList.add("hidden");
+get("closeEpisodes").onclick=function(){
+ get("episodes").classList.add("hidden");
 };
 
-$("quickEpisode").onclick=()=>{
- openEpisodes();
- $("episodeTitle").focus();
+get("quickEpisode").onclick=function(){
+ openPanel();
+ get("episodeTitle").focus();
 };
 
-$("saveEpisode").onclick=()=>{
+get("saveEpisode").onclick=function(){
 
- if(!video||!fileKey)return;
+ if(!A.video||!A.fileKey)return;
 
- if(!Number.isFinite(video.duration)){
-  notify("Дождитесь загрузки видео");
+ if(!Number.isFinite(A.video.duration)){
+  A.message("Дождитесь загрузки видео");
   return;
  }
 
- video.pause();
+ A.video.pause();
 
- const title=
- $("episodeTitle").value.trim()||
- "Эпизод "+(episodes.length+1);
+ var title=get("episodeTitle").value.trim();
 
- const old=episodes.slice();
+ if(!title){
+  title="Эпизод "+(episodes.length+1);
+ }
+
+ var old=episodes.slice();
 
  episodes.push({
-  title,
-  time:video.currentTime,
-  shapes:clone(shapes)
+  title:title,
+  time:A.video.currentTime,
+  shapes:A.getShapes?A.getShapes():[]
  });
 
- episodes.sort((a,b)=>a.time-b.time);
+ episodes.sort(function(a,b){
+  return a.time-b.time;
+ });
 
- if(!persistEpisodes()){
+ if(!persist()){
   episodes=old;
   return;
  }
 
- $("episodeTitle").value="";
+ get("episodeTitle").value="";
 
- renderEpisodes();
+ render();
 
- notify("Эпизод сохранён");
+ A.message("Эпизод сохранён");
 };
 
-function toggleUI(){
+A.loadEpisodes();
 
- if(gesture)cancelGesture();
+A.episodesReady=true;
 
- app.classList.toggle("clean");
+})();
+</script>
 
- requestAnimationFrame(fit);
+<script>
+(function(){
+
+var A=window.ICE;
+
+var ready=document.getElementById("ready");
+
+var health=document.getElementById("health");
+
+if(
+ A&&
+ A.playerReady&&
+ A.graphicsReady&&
+ A.episodesReady&&
+ !window.iceErrors.length
+){
+
+ health.textContent="● Готово 0.7.1";
+
+ health.style.color="#34ed91";
+
+ if(ready){
+
+  ready.textContent="● Программа готова к работе";
+
+  ready.style.color="#34ed91";
+ }
+
+ A.message("Все модули запущены");
+
+}else{
+
+ var failed=[];
+
+ if(!A||!A.playerReady){
+  failed.push("Видеоплеер");
+ }
+
+ if(!A||!A.graphicsReady){
+  failed.push("Графика");
+ }
+
+ if(!A||!A.episodesReady){
+  failed.push("Эпизоды");
+ }
+
+ if(window.iceErrors.length){
+
+  window.iceReport(
+   window.iceErrors[0]+
+   " | Модули: "+failed.join(", ")
+  );
+
+ }else{
+
+  window.iceReport(
+   "Не запустились: "+failed.join(", ")
+  );
+ }
 }
 
-$("hideUI").onclick=toggleUI;
-$("restoreUI").onclick=toggleUI;
-$("compact").onclick=toggleUI;
-
-$("fullscreen").onclick=async()=>{
-
- try{
-
-  if(document.fullscreenElement){
-
-   await document.exitFullscreen();
-
-  }else{
-
-   await app.requestFullscreen();
-
-  }
-
- }catch(e){
-
-  toggleUI();
-
- }
-};
-
-document.addEventListener(
- "fullscreenchange",()=>{
-  requestAnimationFrame(fit);
- }
-);
-
-document.addEventListener("keydown",e=>{
-
- if(
-  e.target.matches(
-   "input,textarea,select"
-  )
- )return;
-
- if(
-  (e.ctrlKey||e.metaKey)&&
-  e.key.toLowerCase()==="z"
- ){
-
-  e.preventDefault();
-
-  if(e.shiftKey)redo();
-  else undo();
-
- }else if(
-  (e.ctrlKey||e.metaKey)&&
-  e.key.toLowerCase()==="y"
- ){
-
-  e.preventDefault();
-  redo();
-
- }else if(e.code==="Space"&&video){
-
-  e.preventDefault();
-  togglePlay();
-
- }else if(e.key==="ArrowRight"){
-
-  step(5);
-
- }else if(e.key==="ArrowLeft"){
-
-  step(-5);
-
- }else if(e.key==="Escape"){
-
-  selectTool("view");
-
-  $("episodes").classList.add("hidden");
-
-  app.classList.remove("clean");
- }
-});
-
-loadSettings();
-showTab("");
-fit();
-redraw();
-renderEpisodes();
-
-message("ICE VISION 0.7 • Готово к работе");
-
+})();
 </script>
 
 </body>
