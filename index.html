@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111e">
+
+<title>ICE VISION</title>
+
+<style>
+* {
+ box-sizing:border-box;
+}
+
+body {
+ margin:0;
+ background:#080f19;
+ color:#eef5ff;
+ font-family:Arial,sans-serif;
+}
+
+button,input,select {
+ font:inherit;
+}
+
+button,select {
+ background:#17263a;
+ color:white;
+ border:1px solid #30435c;
+ border-radius:10px;
+ padding:11px 14px;
+ cursor:pointer;
+ min-height:44px;
+ touch-action:manipulation;
+}
+
+button:active {
+ transform:scale(.96);
+}
+
+button.active {
+ background:#008bc9;
+ border-color:#55d8ff;
+ box-shadow:0 0 12px #00bfff33;
+}
+
+button:hover {
+ border-color:#45c9ff;
+}
+
+header {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:12px;
+ background:#0e1a2b;
+ border-bottom:1px solid #26364b;
+ gap:8px;
+}
+
+.logo {
+ font-weight:900;
+ font-size:23px;
+ letter-spacing:1px;
+ white-space:nowrap;
+}
+
+.logo span {
+ color:#32c5ff;
+}
+
+.version {
+ font-size:11px;
+ color:#83a5c5;
+}
+
+#app {
+ display:flex;
+ flex-direction:column;
+ height:100vh;
+ height:100dvh;
+ background:#080f19;
+}
+
+#app:fullscreen {
+ width:100%;
+ height:100%;
+}
+
+#loader {
+ display:flex;
+ gap:8px;
+ padding:10px;
+ flex-wrap:wrap;
+ background:#101c2c;
+}
+
+#url {
+ flex:1;
+ min-width:160px;
+}
+
+input[type=text],
+input[type=number] {
+ background:#07111f;
+ border:1px solid #344a66;
+ border-radius:10px;
+ color:white;
+ padding:12px;
+ min-height:44px;
+}
+
+.primary {
+ background:#008bc9;
+ border-color:#00baff;
+ font-weight:bold;
+}
+
+#stage {
+ flex:1;
+ position:relative;
+ min-height:130px;
+ background:black;
+ overflow:hidden;
+}
+
+#media,
+#media iframe,
+#media video,
+#draw {
+ position:absolute;
+ top:0;
+ left:0;
+ width:100%;
+ height:100%;
+ border:0;
+}
+
+#media video {
+ object-fit:contain;
+}
+
+#draw {
+ z-index:3;
+ touch-action:none;
+ cursor:crosshair;
+ pointer-events:none;
+}
+
+#welcome {
+ position:absolute;
+ inset:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+ color:#91aac5;
+ text-align:center;
+ background:radial-gradient(
+ ellipse at center,#132944,#050b13);
+}
+
+#welcome h1 {
+ color:#e9f8ff;
+ margin:10px;
+ font-size:clamp(23px,5vw,48px);
+}
+
+#welcome span {
+ color:#31c5ff;
+}
+
+#welcome p {
+ font-size:14px;
+ margin:8px;
+}
+
+#tools {
+ background:#101c2c;
+ border-top:1px solid #31435a;
+ padding:8px;
+ max-height:45dvh;
+ overflow:auto;
+}
+
+.row {
+ display:flex;
+ align-items:center;
+ gap:7px;
+ flex-wrap:wrap;
+ margin:5px 0;
+}
+
+.tool {
+ font-size:21px;
+ min-width:48px;
+}
+
+.color {
+ width:34px;
+ height:34px;
+ min-height:34px;
+ border-radius:50%;
+ border:2px solid #ffffff33;
+ padding:0;
+}
+
+.color.selected {
+ outline:2px solid white;
+ outline-offset:2px;
+}
+
+#number {
+ width:70px;
+ text-align:center;
+}
+
+#width {
+ width:95px;
+ accent-color:#16bfff;
+}
+
+.label {
+ font-size:12px;
+ color:#9cb1cc;
+}
+
+.danger {
+ background:#50202b;
+ border-color:#92374b;
+}
+
+#status {
+ background:#0a1422;
+ padding:7px 12px;
+ color:#92b7d6;
+ font-size:12px;
+}
+
+#floatMenu {
+ display:none;
+ position:absolute;
+ z-index:10;
+ top:12px;
+ right:12px;
+ background:#0d203de0;
+ font-size:23px;
+}
+
+#app.clean header,
+#app.clean #loader,
+#app.clean #tools,
+#app.clean #status {
+ display:none;
+}
+
+#app.clean #floatMenu {
+ display:block;
+}
+
+.hidden {
+ display:none!important;
+}
+
+#localControls {
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ align-items:center;
+ padding:7px;
+ background:#0d1726;
+}
+
+#seek {
+ flex:1;
+ min-width:100px;
+ accent-color:#00c3ff;
+}
+
+#time {
+ font-size:12px;
+ min-width:45px;
+}
+
+@media(max-width:600px) {
+ header {
+ padding:8px;
+ }
+
+ .logo {
+ font-size:18px;
+ }
+
+ button {
+ padding:9px 11px;
+ }
+
+ #tools {
+ padding:6px;
+ }
+
+ .tool {
+ font-size:19px;
+ min-width:43px;
+ }
+
+ .row {
+ gap:6px;
+ }
+}
+
+@media(max-height:500px) {
+ header {
+ padding:4px 8px;
+ }
+
+ #tools {
+ max-height:36dvh;
+ }
+
+ button {
+ min-height:38px;
+ padding:7px 10px;
+ }
+
+ #status {
+ padding:4px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<header>
+<div>
+<div class="logo">ICE <span>VISION</span></div>
+<div class="version">HOCKEY ANALYTICS • 0.3</div>
+</div>
+
+<div>
+<button onclick="toggleLoader()">Видео</button>
+<button onclick="fullScreen()">⛶</button>
+<button onclick="cleanMode()">☰</button>
+</div>
+</header>
+
+<div id="loader">
+
+<input type="text" id="url"
+placeholder="Ссылка VK Видео или iframe">
+
+<button class="primary"
+onclick="loadVK()">Открыть</button>
+
+<button onclick="fileInput.click()">
+📁 С телефона
+</button>
+
+<input type="file" id="fileInput"
+accept="video/*" hidden>
+
+</div>
+
+<div id="stage">
+
+<div id="media">
+<div id="welcome">
+<h1>ICE <span>VISION</span></h1>
+<p>Персональный анализ хоккейных матчей</p>
+<p>Откройте видео для начала работы</p>
+</div>
+</div>
+
+<canvas id="draw"></canvas>
+
+<button id="floatMenu"
+onclick="cleanMode()">☰</button>
+
+</div>
+
+<div id="localControls" class="hidden">
+
+<button onclick="step(-5)">−5с</button>
+<button onclick="step(-0.04)">|◀</button>
+<button onclick="playVideo()" id="play">▶</button>
+<button onclick="step(0.04)">▶|</button>
+<button onclick="step(5)">+5с</button>
+
+<select id="speed">
+<option value=".25">0.25x</option>
+<option value=".5">0.5x</option>
+<option value=".75">0.75x</option>
+<option value="1" selected>1x</option>
+<option value="1.5">1.5x</option>
+<option value="2">2x</option>
+</select>
+
+<input type="range" id="seek"
+min="0" max="100" value="0" step=".01">
+
+<span id="time">0:00</span>
+
+</div>
+
+<div id="tools">
+
+<div class="row">
+<button class="active"
+data-tool="view">▶ Видео</button>
+
+<button class="tool"
+data-tool="pen" title="Карандаш">✎</button>
+
+<button class="tool"
+data-tool="arrow" title="Движение">➜</button>
+
+<button class="tool"
+data-tool="pass" title="Передача">⇢</button>
+
+<button class="tool"
+data-tool="circle" title="Окружность">◯</button>
+
+<button class="tool"
+data-tool="marker" title="Маячок">▼</button>
+
+<button class="tool"
+data-tool="zone" title="Зона">▧</button>
+
+<button class="tool"
+data-tool="line" title="Линия">╱</button>
+
+<button class="tool"
+data-tool="cross" title="Ошибка">✕</button>
+
+<button onclick="undo()">↶ Назад</button>
+
+<button class="danger"
+onclick="clearAll()">Очистить</button>
+
+</div>
+
+<div class="row">
+
+<button class="color selected"
+style="background:#ff3030"
+data-color="#ff3030"></button>
+
+<button class="color"
+style="background:#28ed65"
+data-color="#28ed65"></button>
+
+<button class="color"
+style="background:#13baff"
+data-color="#13baff"></button>
+
+<button class="color"
+style="background:#ffdf20"
+data-color="#ffdf20"></button>
+
+<button class="color"
+style="background:#ffffff"
+data-color="#ffffff"></button>
+
+<button class="color"
+style="background:#ff8a13"
+data-color="#ff8a13"></button>
+
+<button class="color"
+style="background:#da4dff"
+data-color="#da4dff"></button>
+
+</div>
+
+<div class="row">
+
+<span class="label">Толщина</span>
+
+<input type="range" id="width"
+min="1" max="15" value="4">
+
+<span class="label">Игрок №</span>
+
+<input type="number" id="number"
+min="0" max="99" value="17">
+
+<button onclick="cleanMode()">Скрыть панели</button>
+
+</div>
+
+</div>
+
+<div id="status">
+Режим просмотра • Выберите инструмент
+</div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const app=$("app");
+const stage=$("stage");
+const canvas=$("draw");
+const ctx=canvas.getContext("2d");
+const media=$("media");
+const fileInput=$("fileInput");
+
+let tool="view";
+let color="#ff3030";
+let shapes=[];
+let current=null;
+let pointer=null;
+let video=null;
+let localURL=null;
+
+function statusText(text){
+ $("status").textContent=text;
+}
+
+function toggleLoader(){
+ $("loader").classList.toggle("hidden");
+}
+
+function cleanMode(){
+ app.classList.toggle("clean");
+}
+
+async function fullScreen(){
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+  }else{
+   await app.requestFullscreen();
+  }
+ }catch(e){
+  cleanMode();
+ }
+}
+
+function resetMedia(){
+ if(video){
+  video.pause();
+  video=null;
+ }
+ if(localURL){
+  URL.revokeObjectURL(localURL);
+  localURL=null;
+ }
+ media.replaceChildren();
+ $("localControls").classList.add("hidden");
+ shapes=[];
+ current=null;
+ redraw();
+ selectTool("view");
+}
+
+function loadVK(){
+ let raw=$("url").value.trim();
+
+ if(!raw){
+  alert("Вставьте ссылку на VK Видео");
+  return;
+ }
+
+ if(raw.includes("<iframe")){
+  const match=raw.match(
+   /src\s*=\s*["']([^"']+)["']/i
+  );
+
+  if(match){
+   raw=match[1].replace(/&amp;/g,"&");
+  }
+ }
+
+ try{
+  const link=new URL(raw);
+
+  if(link.protocol!=="https:" ||
+   !/(^|\.)(vk\.com|vkvideo\.ru|vk\.ru)$/i
+   .test(link.hostname)){
+   throw new Error();
+  }
+
+  let src="";
+
+  if(link.pathname.endsWith("/video_ext.php")){
+   src=link.href;
+  }else{
+   const match=decodeURIComponent(link.href)
+    .match(/video(-?\d+)_(\d+)/);
+
+   if(!match){
+    throw new Error();
+   }
+
+   src="https://vkvideo.ru/video_ext.php?oid="+
+    match[1]+"&id="+match[2]+"&hd=2";
+  }
+
+  resetMedia();
+
+  const frame=document.createElement("iframe");
+  frame.src=src;
+  frame.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";
+  frame.allowFullscreen=true;
+
+  media.appendChild(frame);
+
+  $("loader").classList.add("hidden");
+
+  statusText(
+   "VK Видео • Для рисования выберите инструмент"
+  );
+
+ }catch(e){
+  alert(
+   "Не удалось распознать ссылку. "+
+   "Попробуйте код встраивания VK Видео."
+  );
+ }
+}
+
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files[0];
+
+ if(!file)return;
+
+ resetMedia();
+
+ localURL=URL.createObjectURL(file);
+
+ video=document.createElement("video");
+ video.src=localURL;
+ video.playsInline=true;
+ video.preload="metadata";
+
+ media.appendChild(video);
+
+ $("localControls").classList.remove("hidden");
+ $("loader").classList.add("hidden");
+
+ const v=video;
+
+ v.playbackRate=Number($("speed").value);
+
+ v.ontimeupdate=()=>{
+  if(v!==video)return;
+
+  if(Number.isFinite(v.duration)){
+   $("seek").max=v.duration;
+   $("seek").value=v.currentTime;
+  }
+
+  $("time").textContent=formatTime(v.currentTime);
+ };
+
+ v.onplay=()=>$("play").textContent="⏸";
+ v.onpause=()=>$("play").textContent="▶";
+
+ v.onerror=()=>{
+  statusText("Ошибка видео: проверьте формат файла");
+ };
+
+ v.onclick=playVideo;
+
+ statusText("Локальное видео • "+file.name);
+
+ fileInput.value="";
+});
+
+function formatTime(t){
+ return Math.floor(t/60)+":"+
+ String(Math.floor(t%60)).padStart(2,"0");
+}
+
+function playVideo(){
+ if(!video)return;
+
+ if(video.paused){
+  video.play().catch(()=>{
+   statusText("Не удалось запустить видео");
+  });
+ }else{
+  video.pause();
+ }
+}
+
+function step(seconds){
+ if(!video)return;
+ video.pause();
+ video.currentTime=Math.max(
+  0,video.currentTime+seconds
+ );
+}
+
+$("speed").onchange=()=>{
+ if(video){
+  video.playbackRate=Number($("speed").value);
+ }
+};
+
+$("seek").oninput=()=>{
+ if(video){
+  video.currentTime=Number($("seek").value);
+ }
+};
+
+const names={
+ view:"Просмотр видео",
+ pen:"Свободное рисование",
+ arrow:"Направление движения",
+ pass:"Передача шайбы",
+ circle:"Выделение игрока",
+ marker:"Персональный маячок",
+ zone:"Контролируемая зона",
+ line:"Прямая линия",
+ cross:"Отметка ошибки"
+};
+
+function selectTool(t){
+ tool=t;
+ current=null;
+ pointer=null;
+
+ canvas.style.pointerEvents=
+  tool==="view"?"none":"auto";
+
+ document.querySelectorAll("[data-tool]")
+ .forEach(b=>{
+  b.classList.toggle("active",b.dataset.tool===t);
+ });
+
+ statusText(names[t]);
+ redraw();
+}
+
+document.querySelectorAll("[data-tool]")
+.forEach(b=>{
+ b.onclick=()=>selectTool(b.dataset.tool);
+});
+
+document.querySelectorAll("[data-color]")
+.forEach(b=>{
+ b.onclick=()=>{
+  color=b.dataset.color;
+
+  document.querySelectorAll("[data-color]")
+  .forEach(el=>el.classList.remove("selected"));
+
+  b.classList.add("selected");
+ };
+});
+
+let W=1;
+let H=1;
+
+function resize(){
+ const rect=stage.getBoundingClientRect();
+ const ratio=Math.min(window.devicePixelRatio||1,3);
+
+ W=Math.max(1,rect.width);
+ H=Math.max(1,rect.height);
+
+ canvas.width=Math.round(W*ratio);
+ canvas.height=Math.round(H*ratio);
+
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+
+ redraw();
+}
+
+new ResizeObserver(resize).observe(stage);
+
+function point(e){
+ const r=canvas.getBoundingClientRect();
+
+ return {
+  x:(e.clientX-r.left)/r.width,
+  y:(e.clientY-r.top)/r.height
+ };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ if(tool==="view"||pointer!==null)return;
+
+ e.preventDefault();
+
+ pointer=e.pointerId;
+ canvas.setPointerCapture(pointer);
+
+ const p=point(e);
+
+ current={
+  type:tool,
+  color:color,
+  width:Number($("width").value),
+  number:$("number").value.slice(0,2),
+  start:p,
+  end:p,
+  points:[p]
+ };
+
+ redraw();
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!current||e.pointerId!==pointer)return;
+
+ const p=point(e);
+
+ current.end=p;
+
+ if(current.type==="pen"){
+  current.points.push(p);
+ }
+
+ redraw();
+});
+
+function finish(e){
+ if(!current||e.pointerId!==pointer)return;
+
+ current.end=point(e);
+
+ shapes.push(current);
+
+ current=null;
+ pointer=null;
+
+ redraw();
+}
+
+canvas.addEventListener("pointerup",finish);
+
+canvas.addEventListener("pointercancel",()=>{
+ current=null;
+ pointer=null;
+ redraw();
+});
+
+function drawArrow(x1,y1,x2,y2,s){
+ const angle=Math.atan2(y2-y1,x2-x1);
+ const size=12+s.width*1.5;
+
+ if(s.type==="pass"){
+  ctx.setLineDash([11,9]);
+ }
+
+ ctx.beginPath();
+ ctx.moveTo(x1,y1);
+ ctx.lineTo(x2,y2);
+ ctx.stroke();
+
+ ctx.setLineDash([]);
+
+ ctx.beginPath();
+ ctx.moveTo(x2,y2);
+
+ ctx.lineTo(
+  x2-size*Math.cos(angle-Math.PI/6),
+  y2-size*Math.sin(angle-Math.PI/6)
+ );
+
+ ctx.lineTo(
+  x2-size*Math.cos(angle+Math.PI/6),
+  y2-size*Math.sin(angle+Math.PI/6)
+ );
+
+ ctx.closePath();
+ ctx.fill();
+}
+
+function paint(s){
+ const x=s.start.x*W;
+ const y=s.start.y*H;
+ const X=s.end.x*W;
+ const Y=s.end.y*H;
+
+ ctx.save();
+
+ ctx.strokeStyle=s.color;
+ ctx.fillStyle=s.color;
+ ctx.lineWidth=s.width;
+ ctx.lineJoin="round";
+ ctx.lineCap="round";
+
+ ctx.shadowColor="#00000088";
+ ctx.shadowBlur=3;
+
+ switch(s.type){
+
+ case "pen":
+  ctx.beginPath();
+
+  s.points.forEach((p,i)=>{
+   if(i===0){
+    ctx.moveTo(p.x*W,p.y*H);
+   }else{
+    ctx.lineTo(p.x*W,p.y*H);
+   }
+  });
+
+  ctx.stroke();
+  break;
+
+ case "line":
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(X,Y);
+  ctx.stroke();
+  break;
+
+ case "arrow":
+ case "pass":
+  drawArrow(x,y,X,Y,s);
+  break;
+
+ case "circle":
+  ctx.beginPath();
+
+  ctx.arc(
+   x,y,
+   Math.max(12,Math.hypot(X-x,Y-y)),
+   0,Math.PI*2
+  );
+
+  ctx.stroke();
+  break;
+
+ case "zone":
+  ctx.globalAlpha=.22;
+  ctx.fillRect(x,y,X-x,Y-y);
+  ctx.globalAlpha=1;
+  ctx.strokeRect(x,y,X-x,Y-y);
+  break;
+
+ case "cross":
+  const r=15+s.width;
+
+  ctx.beginPath();
+  ctx.moveTo(X-r,Y-r);
+  ctx.lineTo(X+r,Y+r);
+  ctx.moveTo(X+r,Y-r);
+  ctx.lineTo(X-r,Y+r);
+  ctx.stroke();
+  break;
+
+ case "marker":
+  const size=13+s.width;
+
+  ctx.beginPath();
+  ctx.moveTo(X,Y);
+  ctx.lineTo(X-size,Y-size*1.5);
+  ctx.lineTo(X+size,Y-size*1.5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(X,Y-size*2.5,size*1.1,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.lineWidth=2;
+  ctx.strokeStyle="#ffffff";
+  ctx.stroke();
+
+  ctx.fillStyle="#ffffff";
+  ctx.font="bold "+Math.round(size*1.12)+"px Arial";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+
+  ctx.shadowColor="#000000";
+  ctx.shadowBlur=4;
+
+  ctx.fillText(
+   s.number||"",
+   X,Y-size*2.5
+  );
+
+  break;
+ }
+
+ ctx.restore();
+}
+
+function redraw(){
+ ctx.clearRect(0,0,W,H);
+ shapes.forEach(paint);
+
+ if(current){
+  paint(current);
+ }
+}
+
+function undo(){
+ shapes.pop();
+ redraw();
+}
+
+function clearAll(){
+ shapes=[];
+ current=null;
+ redraw();
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.target.matches("input,select"))return;
+
+ if(e.ctrlKey&&e.key.toLowerCase()==="z"){
+  e.preventDefault();
+  undo();
+ }
+
+ if(e.code==="Space"&&video){
+  e.preventDefault();
+  playVideo();
+ }
+});
+
+resize();
+</script>
+
+</body>
+</html>
